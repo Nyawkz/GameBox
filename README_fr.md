@@ -13,7 +13,7 @@ GameBox est encore en développement. Le dépôt contient actuellement une inter
 - Connexion Google via Neon Auth (identifiants OAuth partagés de Neon).
 - Restauration de session.
 - Page d'accueil avec profil, espace amis, bannière mise en avant et cartes de jeux.
-- Modification locale du pseudonyme et de l'avatar.
+- Modification du pseudonyme et de l'avatar avec synchronisation du compte ; les paramètres invités restent locaux.
 - Catalogue avec recherche et filtres par catégorie.
 - Bibliothèque locale de jeux favoris.
 - Thèmes clair et sombre, avec prise en compte du système.
