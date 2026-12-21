@@ -72,3 +72,14 @@ export async function removeFriend(userId, relationId) {
     .delete().eq('id',relationId);
   if (error) throw error;
 }
+
+export async function getProfiles(userIds) {
+  const ids = [...new Set(userIds)].filter(Boolean);
+  if (!ids.length) return [];
+  const client = await getNeonClient();
+  const { data, error } = await client.from('gamebox_profiles')
+    .select('user_id,nickname,avatar_data')
+    .in('user_id', ids);
+  if (error) throw error;
+  return data || [];
+}
