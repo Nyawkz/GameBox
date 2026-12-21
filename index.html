@@ -69,13 +69,13 @@
       </section>
     </section>
 
-    <section class="view" id="view-discover"><div class="page-heading"><p class="eyebrow">ИССЛЕДУЙ</p><h1>Каталог игр</h1><p class="muted">Все доступные миры GameBox в одном месте.</p></div><div class="filter-row"><button class="filter-chip selected">Все</button><button class="filter-chip">Аркады</button><button class="filter-chip">Приключения</button><button class="filter-chip">Песочницы</button><button class="filter-chip">Головоломки</button></div><div class="game-grid catalog-grid" id="catalog-grid"></div><div class="empty-note">Каталог будет пополняться по мере публикации игр на платформе.</div></section>
+    <section class="view" id="view-discover"><div class="page-heading"><p class="eyebrow">ИССЛЕДУЙ</p><h1>Каталог игр</h1><p class="muted">Все доступные миры GameBox в одном месте.</p></div><div class="filter-row"><button class="filter-chip selected" data-category="Все">Все</button><button class="filter-chip" data-category="Аркады">Аркады</button><button class="filter-chip" data-category="Приключения">Приключения</button><button class="filter-chip" data-category="Песочницы">Песочницы</button><button class="filter-chip" data-category="Головоломки">Головоломки</button><span class="catalog-count" id="catalog-count">4 проекта</span></div><div class="game-grid catalog-grid" id="catalog-grid"></div><div class="empty-panel" id="catalog-empty" hidden><span class="empty-icon">⌕</span><h2>Ничего не найдено</h2><p>Попробуй изменить запрос или выбрать другую категорию.</p><button class="primary-small" id="clear-search">Сбросить поиск</button></div><p class="catalog-disclaimer">Демонстрационные концепты интерфейса — это ещё не опубликованные игры.</p></section>
 
-    <section class="view" id="view-library"><div class="page-heading"><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h1>Библиотека</h1><p class="muted">Сохранённые и недавно запущенные игры.</p></div><div class="empty-panel"><span class="empty-icon">▤</span><h2>Пока здесь пусто</h2><p>Добавляй игры в библиотеку, чтобы быстро возвращаться к ним.</p><button class="primary-small" data-go="discover">Найти игры</button></div></section>
+    <section class="view" id="view-library"><div class="page-heading"><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h1>Библиотека</h1><p class="muted">Сохранённые и недавно запущенные игры.</p></div><div class="game-grid catalog-grid" id="library-grid"></div><div class="empty-panel" id="library-empty"><span class="empty-icon">▤</span><h2>Пока здесь пусто</h2><p>Добавляй игры в библиотеку, чтобы быстро возвращаться к ним.</p><button class="primary-small" data-go="discover">Найти игры</button></div></section>
 
     <section class="view" id="view-friends"><div class="page-heading"><p class="eyebrow">ИГРАЙ ВМЕСТЕ</p><h1>Друзья</h1><p class="muted">Добавляй игроков и собирай свою компанию.</p></div><div class="empty-panel"><span class="empty-icon">♧</span><h2>Твоя команда начинается здесь</h2><p>Система друзей появится в следующем этапе разработки GameBox.</p><button class="primary-small" id="friends-login">Войти в аккаунт</button></div></section>
 
-    <section class="view" id="view-profile"><div class="page-heading"><p class="eyebrow">ТВОЙ АККАУНТ</p><h1>Профиль</h1></div><div class="account-panel"><span class="avatar avatar-xl" id="profile-avatar">?</span><div class="account-details"><h2 id="profile-name">Гость GameBox</h2><p id="profile-email">Войди, чтобы открыть профиль</p><span class="account-badge">GAMEBOX PLAYER</span></div><button class="subtle-button" id="profile-auth-action">Войти</button></div><div class="settings-card"><h3>Игровой профиль</h3><p>Настройка никнейма, аватара и публичной страницы появится здесь.</p></div></section>
+    <section class="view" id="view-profile"><div class="page-heading"><p class="eyebrow">ТВОЙ АККАУНТ</p><h1>Профиль</h1></div><div class="account-panel"><span class="avatar avatar-xl" id="profile-avatar">?</span><div class="account-details"><h2 id="profile-name">Гость GameBox</h2><p id="profile-email">Войди, чтобы открыть профиль</p><span class="account-badge">GAMEBOX PLAYER</span></div><button class="subtle-button" id="profile-auth-action">Войти</button></div><div class="settings-card profile-edit-card"><div><h3>Игровой профиль</h3><p>Измени имя и изображение, которые видишь в GameBox на этом устройстве.</p></div><button class="subtle-button" id="edit-profile">Настроить профиль</button></div></section>
 
     <section class="view" id="view-settings"><div class="page-heading"><p class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</p><h1>Настройки</h1><p class="muted">Настрой GameBox под себя.</p></div><div class="settings-card setting-row"><div><h3>Внешний вид</h3><p>Автоматически, светлая или тёмная тема.</p></div><select id="theme-select"><option value="system">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div><div class="settings-card setting-row"><div><h3>Аккаунт</h3><p id="settings-account">Ты используешь GameBox как гость.</p></div><button class="subtle-button" id="settings-auth-action">Войти</button></div><div class="settings-card"><h3>О GameBox</h3><p>Открытая игровая платформа от Sonara. Сейчас находится на раннем этапе разработки.</p><small>GameBox · 0.2.0</small></div></section>
   </main>
@@ -98,6 +98,20 @@
     <div class="auth-divider"><span>или</span></div>
     <button class="google-button" id="google-signin"><span class="google-logo">G</span> Продолжить с Google</button>
     <p class="auth-footnote">Продолжая, ты соглашаешься с правилами использования GameBox.</p>
+  </section>
+</div>
+<div class="profile-overlay" id="profile-overlay" hidden>
+  <div class="auth-backdrop" data-close-profile></div>
+  <section class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+    <button class="dialog-close" data-close-profile aria-label="Закрыть">×</button>
+    <h2 id="profile-edit-title">Настроить профиль</h2>
+    <p class="auth-description">Эти настройки пока сохраняются только на этом устройстве.</p>
+    <label for="profile-nickname">Никнейм</label>
+    <input id="profile-nickname" maxlength="24" minlength="2" autocomplete="nickname" placeholder="Твой никнейм">
+    <label for="profile-avatar-file">Аватар</label>
+    <div class="avatar-editor-row"><span class="avatar avatar-xl" id="avatar-preview">?</span><label class="file-button" for="profile-avatar-file">Выбрать изображение</label><input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+    <p class="profile-hint" id="profile-edit-message">PNG, JPG или WebP · до 2 МБ</p>
+    <div class="profile-dialog-actions"><button class="subtle-button" id="reset-profile">Сбросить</button><button class="auth-submit" id="save-profile">Сохранить</button></div>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
