@@ -66,3 +66,11 @@ Site : https://nyawkz.github.io/GameBox/
 - `.github/workflows/deploy.yml` — publication.
 
 Consultez le [README.md](README.md) racine pour toutes les traductions.
+
+## Projets publiés
+
+- [Chess Chaos](https://nyawkz.github.io/chess-chaos/) — échecs avec IA, Stockfish et jeu en ligne.
+- [Chemistry Lab](https://nyawkz.github.io/chemistry/) — laboratoire 3D interactif.
+- [NPC — Dummy Lab](https://nyawkz.github.io/npc/) — bac à sable expérimental avec un PNJ.
+- [Tech Business](https://nyawkz.github.io/tech-buisness/) — simulateur d'entreprise technologique.
+- [Shelter Sonara](https://nyawkz.github.io/bunker/) — générateur de personnages et de catastrophes pour le jeu de société Bunker.
