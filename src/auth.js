@@ -27,6 +27,13 @@ export async function signUp(email, password, name) {
   return data;
 }
 
+export async function resendVerificationEmail(email) {
+  const auth = await getAuthClient();
+  const { data, error } = await auth.emailOtp.sendVerificationOtp({email,type:'email-verification'});
+  if (error) throw error;
+  return data;
+}
+
 export async function verifyEmail(email, otp) {
   const auth = await getAuthClient();
   const { data, error } = await auth.emailOtp.verifyEmail({ email, otp });
