@@ -587,10 +587,10 @@ $('#reset-profile').addEventListener('click', async () => {
 $('#clear-search')?.addEventListener('click', () => { $('#global-search').value = ''; activeCategory = 'Все'; $$('.filter-chip').forEach((chip,index) => chip.classList.toggle('selected', index === 0)); renderCatalog(); });
 
 const gameCatalog = [
-  {id:'arcade-district',name:'Arcade District',category:'Аркады',tag:'ARCADE',symbol:'✦',art:'one',description:'Короткие игровые испытания и рекорды.'},
-  {id:'unknown-worlds',name:'Unknown Worlds',category:'Приключения',tag:'ADVENTURE',symbol:'◈',art:'two',description:'Исследуй неизвестные пространства.'},
-  {id:'open-playground',name:'Open Playground',category:'Песочницы',tag:'SANDBOX',symbol:'⌁',art:'three',description:'Свобода экспериментов и творчества.'},
-  {id:'mindshift',name:'Mindshift',category:'Головоломки',tag:'PUZZLE',symbol:'⬡',art:'four',description:'Задачи, которые заставляют думать.'}
+  {id:'chess-chaos',name:'Chess Chaos',category:'Настольные',tag:'CHESS · ONLINE',symbol:'♞',art:'one',description:'Шахматы с AI, Stockfish, редактором досок и онлайн-матчами.',url:'https://nyawkz.github.io/chess-chaos/'},
+  {id:'chemistry-lab',name:'Chemistry Lab',category:'Песочницы',tag:'3D LAB',symbol:'⚗',art:'two',description:'Интерактивная 3D лаборатория с материалами, нагревом и электричеством.',url:'https://nyawkz.github.io/chemistry/'},
+  {id:'npc-dummy-lab',name:'NPC — Dummy Lab',category:'Эксперименты',tag:'SIMULATION',symbol:'◈',art:'three',description:'Экспериментальная песочница с персонажем, памятью и потребностями.',url:'https://nyawkz.github.io/npc/'},
+  {id:'mindshift',name:'Mindshift',category:'Головоломки',tag:'COMING SOON',symbol:'⬡',art:'four',description:'Логические задачи и испытания. Проект готовится к публикации.'}
 ];
 let storedFavorites = []; try { storedFavorites = JSON.parse(localStorage.getItem('gamebox.library') || '[]'); } catch { storedFavorites = []; }
 const favorites = new Set(Array.isArray(storedFavorites) ? storedFavorites : []);
@@ -615,7 +615,23 @@ function createGameCard(game) {
   favorite.textContent = favorites.has(game.id) ? '♥' : '♡';
   favorite.addEventListener('click', () => toggleFavorite(game.id));
   meta.append(info, favorite);
-  card.append(art, meta);
+  const footer = document.createElement('div');
+  footer.className = 'game-footer';
+  if (game.url) {
+    const launch = document.createElement('a');
+    launch.className = 'game-launch';
+    launch.href = game.url;
+    launch.target = '_blank';
+    launch.rel = 'noopener noreferrer';
+    launch.textContent = 'Играть';
+    footer.append(launch);
+  } else {
+    const soon = document.createElement('span');
+    soon.className = 'game-coming';
+    soon.textContent = 'Скоро';
+    footer.append(soon);
+  }
+  card.append(art, meta, footer);
   return card;
 }
 function renderCatalog() {
