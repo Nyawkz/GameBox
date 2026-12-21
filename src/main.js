@@ -594,8 +594,8 @@ const gameCatalog = [
   {id:'chess-chaos',name:'Chess Chaos',category:'Настольные',tag:'CHESS · ONLINE',symbol:'♞',art:'one',description:'Шахматы с AI, Stockfish, редактором досок и онлайн-матчами.',url:'https://nyawkz.github.io/chess-chaos/'},
   {id:'chemistry-lab',name:'Chemistry Lab',category:'Песочницы',tag:'3D LAB',symbol:'⚗',art:'two',description:'Интерактивная 3D лаборатория с материалами, нагревом и электричеством.',url:'https://nyawkz.github.io/chemistry/'},
   {id:'npc-dummy-lab',name:'NPC — Dummy Lab',category:'Эксперименты',tag:'SIMULATION',symbol:'◈',art:'three',description:'Экспериментальная песочница с персонажем, памятью и потребностями.',url:'https://nyawkz.github.io/npc/'},
-  {id:'tech-business',name:'Tech Business',category:'Симуляторы',tag:'TYCOON',symbol:'▦',art:'four',description:'Создай технологическую компанию, разрабатывай устройства и исследуй технологии.',url:'https://nyawkz.github.io/tech-buisness/'},
-  {id:'shelter-sonara',name:'Shelter Sonara',category:'Генераторы',tag:'BOARD GAME TOOL',symbol:'⌂',art:'four',description:'Генератор персонажей и катастроф для настольной игры «Бункер».',url:'https://nyawkz.github.io/bunker/'},
+  {id:'tech-business',name:'Tech Business',category:'Симуляторы',tag:'TYCOON',symbol:'▦',art:'five',description:'Создай технологическую компанию, разрабатывай устройства и исследуй технологии.',url:'https://nyawkz.github.io/tech-buisness/'},
+  {id:'shelter-sonara',name:'Shelter Sonara',category:'Генераторы',tag:'BOARD GAME TOOL',symbol:'⌂',art:'six',description:'Генератор персонажей и катастроф для настольной игры «Бункер».',url:'https://nyawkz.github.io/bunker/'},
   {id:'mindshift',name:'Mindshift',category:'Головоломки',tag:'COMING SOON',symbol:'⬡',art:'four',description:'Логические задачи и испытания. Проект готовится к публикации.'}
 ];
 let storedFavorites = []; try { storedFavorites = JSON.parse(localStorage.getItem('gamebox.library') || '[]'); } catch { storedFavorites = []; }
