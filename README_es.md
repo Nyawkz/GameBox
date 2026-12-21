@@ -22,7 +22,7 @@ GameBox está en una fase inicial de desarrollo. El repositorio incluye una inte
 
 ## Funciones aún no disponibles
 
-Las tarjetas del catálogo son conceptos de demostración, no juegos publicados. Las relaciones de amistad, el estado en línea, los logros y la sincronización del perfil entre dispositivos todavía no están implementados. El apodo, el avatar y la biblioteca se guardan actualmente en el navegador del dispositivo.
+Las tarjetas del catálogo son conceptos de demostración, no juegos publicados. Las relaciones de amistad, el estado en línea, los logros y la sincronización del perfil entre dispositivos todavía no están implementados. El apodo y el avatar de un usuario conectado se guardan en Neon Data API y están disponibles al iniciar sesión desde otro dispositivo. Los ajustes de invitado y la biblioteca de favoritos siguen guardándose localmente en el navegador.
 
 El inicio de sesión con GitHub aún no está configurado. Para producción, se recomienda configurar credenciales OAuth propias de Google.
 
