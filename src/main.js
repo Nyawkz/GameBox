@@ -699,4 +699,25 @@ getCurrentUser().then(async user => {
   overlay.hidden = false;
   document.body.classList.add('dialog-open');
 });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) {
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  let reloadingForUpdate = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloadingForUpdate) {
+      reloadingForUpdate = true;
+      window.location.reload();
+    }
+    hadController = true;
+  });
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      await registration.update();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') registration.update().catch(() => {});
+      });
+    } catch (error) {
+      console.warn('GameBox update check:', error);
+    }
+  });
+}
