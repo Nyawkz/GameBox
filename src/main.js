@@ -1,5 +1,6 @@
 import { isConfigured, signUp, signIn, verifyEmail, signInWithGoogle, getCurrentUser, signOut } from './auth.js';
 import { fetchProfile, persistProfile } from './profile.js';
+import { searchPlayers, getFriendRequests, getFriends, getProfiles, sendFriendRequest, answerFriendRequest, removeFriend } from './friends.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -87,6 +88,7 @@ function showView(view) {
   if (view === 'profile' || view === 'settings') renderUser();
   if (view === 'library') renderLibrary();
   if (view === 'discover') renderCatalog();
+  if (view === 'friends') loadFriendsPage();
 }
 $$('.rail-link[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
 $$('[data-go]').forEach(button => button.addEventListener('click', () => showView(button.dataset.go)));
@@ -123,7 +125,7 @@ async function inviteFriends() {
     if (error?.name !== 'AbortError') toast('Не удалось открыть меню отправки.');
   }
 }
-$('#add-friend').addEventListener('click', () => state.user ? inviteFriends() : openAuth('login'));
+$('#add-friend').addEventListener('click', () => state.user ? showView('friends') : openAuth('login'));
 $('#profile-chip').addEventListener('click', () => showView('profile'));
 $('#notifications').addEventListener('click', () => toast('Пока новых уведомлений нет.'));
 let deferredInstallPrompt = null;
@@ -268,7 +270,217 @@ function renderUser() {
   $('#profile-auth-action').textContent = user ? 'Выйти' : 'Войти';
   $('#settings-auth-action').textContent = user ? 'Выйти' : 'Войти';
   $('#friends-row').classList.toggle('signed-in', Boolean(user));
+  loadHomeFriends();
 }
+
+
+let homeFriendsCache = [];
+let homeFriendsLoadedFor = null;
+let friendPageBusy = false;
+
+function playerInitials(player) {
+  return (player?.nickname || 'Игрок').trim().split(/[\\s._-]+/).slice(0,2).map(part => part[0]?.toUpperCase() || '').join('') || '?';
+}
+function createPlayerAvatar(player, size = '') {
+  const avatar = document.createElement('span');
+  avatar.className = `avatar ${size}`.trim();
+  avatar.textContent = playerInitials(player);
+  if (player?.avatar_data) {
+    avatar.style.backgroundImage = `url("${player.avatar_data}")`;
+    avatar.classList.add('has-image');
+  }
+  return avatar;
+}
+function createPlayerRow(player, actions = []) {
+  const row = document.createElement('div');
+  row.className = 'friend-user-row';
+  row.append(createPlayerAvatar(player, 'friend-row-avatar'));
+  const info = document.createElement('div');
+  info.className = 'friend-user-info';
+  const name = document.createElement('strong');
+  name.textContent = player.nickname || 'Игрок GameBox';
+  const sub = document.createElement('small');
+  sub.textContent = 'Игрок GameBox';
+  info.append(name, sub);
+  row.append(info);
+  const actionBox = document.createElement('div');
+  actionBox.className = 'friend-row-actions';
+  actions.forEach(action => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = action.primary ? 'primary-small' : 'subtle-button friend-action';
+    button.textContent = action.label;
+    button.disabled = Boolean(action.disabled);
+    if (action.onClick) button.addEventListener('click', action.onClick);
+    actionBox.append(button);
+  });
+  if (actions.length) row.append(actionBox);
+  return row;
+}
+function renderHomeFriends() {
+  const list = $('#home-friends-list');
+  const empty = $('#home-friends-empty');
+  if (!list || !empty) return;
+  list.replaceChildren();
+  homeFriendsCache.forEach(player => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'home-friend';
+    button.title = player.nickname || 'Игрок';
+    button.append(createPlayerAvatar(player));
+    const label = document.createElement('small');
+    label.textContent = player.nickname || 'Игрок';
+    button.append(label);
+    button.addEventListener('click', () => showView('friends'));
+    list.append(button);
+  });
+  empty.hidden = homeFriendsCache.length > 0;
+  empty.textContent = state.user ? 'Пока нет друзей. Найди игроков и отправь им заявку.' : 'Войди, чтобы находить игроков и добавлять их в друзья.';
+}
+async function loadHomeFriends(force = false) {
+  if (!state.user) {
+    homeFriendsCache = [];
+    homeFriendsLoadedFor = null;
+    renderHomeFriends();
+    return;
+  }
+  const userId = state.user.id;
+  if (!force && homeFriendsLoadedFor === userId) { renderHomeFriends(); return; }
+  try {
+    const friends = await getFriends(userId);
+    if (state.user?.id !== userId) return;
+    homeFriendsCache = friends;
+    homeFriendsLoadedFor = userId;
+    renderHomeFriends();
+  } catch (error) {
+    console.warn('GameBox friends preview:', error);
+  }
+}
+function setFriendEmpty(id, visible) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = !visible;
+}
+async function loadFriendsPage() {
+  const guest = $('#friends-guest');
+  const app = $('#friends-app');
+  if (!state.user) {
+    guest.hidden = false;
+    app.hidden = true;
+    return;
+  }
+  guest.hidden = true;
+  app.hidden = false;
+  if (friendPageBusy) return;
+  friendPageBusy = true;
+  const userId = state.user.id;
+  try {
+    const [friends, requests] = await Promise.all([getFriends(userId), getFriendRequests(userId)]);
+    if (state.user?.id !== userId) return;
+    const incomingProfiles = await getProfiles(requests.incoming.map(item => item.requester_id));
+    const outgoingProfiles = await getProfiles(requests.outgoing.map(item => item.addressee_id));
+    const incomingMap = new Map(incomingProfiles.map(item => [item.user_id,item]));
+    const outgoingMap = new Map(outgoingProfiles.map(item => [item.user_id,item]));
+    const incomingList = $('#incoming-requests');
+    incomingList.replaceChildren();
+    requests.incoming.forEach(request => {
+      const player = incomingMap.get(request.requester_id) || {nickname:'Игрок GameBox'};
+      incomingList.append(createPlayerRow(player,[
+        {label:'Принять',primary:true,onClick:()=>handleFriendRequest(request.id,'accepted')},
+        {label:'Отклонить',onClick:()=>handleFriendRequest(request.id,'declined')}
+      ]));
+    });
+    setFriendEmpty('incoming-empty', requests.incoming.length === 0);
+    const outgoingList = $('#outgoing-requests');
+    outgoingList.replaceChildren();
+    requests.outgoing.forEach(request => {
+      const player = outgoingMap.get(request.addressee_id) || {nickname:'Игрок GameBox'};
+      outgoingList.append(createPlayerRow(player,[{label:'Ожидает ответа',disabled:true}]));
+    });
+    setFriendEmpty('outgoing-empty', requests.outgoing.length === 0);
+    const friendList = $('#friend-list-items');
+    friendList.replaceChildren();
+    friends.forEach(player => {
+      friendList.append(createPlayerRow(player,[{label:'Убрать',onClick:()=>handleRemoveFriend(player.relationId)}]));
+    });
+    setFriendEmpty('friends-empty', friends.length === 0);
+    homeFriendsCache = friends;
+    homeFriendsLoadedFor = userId;
+    renderHomeFriends();
+    const searchStatus = $('#friend-search-status');
+    if (!$('#friend-search').value.trim()) searchStatus.textContent = 'Ищи игроков по никнейму.';
+  } catch (error) {
+    $('#friend-search-status').textContent = error?.message || 'Не удалось загрузить список друзей.';
+  } finally {
+    friendPageBusy = false;
+  }
+}
+async function runFriendSearch() {
+  if (!state.user) return openAuth('login');
+  const query = $('#friend-search').value.trim();
+  const status = $('#friend-search-status');
+  const results = $('#friend-search-results');
+  if (query.length < 2) {
+    status.textContent = 'Введи минимум два символа никнейма.';
+    results.replaceChildren();
+    return;
+  }
+  status.textContent = 'Ищем игроков…';
+  results.replaceChildren();
+  try {
+    const [players,friends,requests] = await Promise.all([
+      searchPlayers(query,state.user.id),getFriends(state.user.id),getFriendRequests(state.user.id)
+    ]);
+    const friendIds = new Set(friends.map(player=>player.user_id));
+    const incomingIds = new Set(requests.incoming.map(item=>item.requester_id));
+    const outgoingIds = new Set(requests.outgoing.map(item=>item.addressee_id));
+    results.replaceChildren();
+    players.forEach(player => {
+      let action;
+      if (friendIds.has(player.user_id)) action={label:'Уже друзья',disabled:true};
+      else if (incomingIds.has(player.user_id)) {
+        const request=requests.incoming.find(item=>item.requester_id===player.user_id);
+        action={label:'Принять заявку',primary:true,onClick:()=>handleFriendRequest(request.id,'accepted')};
+      } else if (outgoingIds.has(player.user_id)) action={label:'Отправлено',disabled:true};
+      else action={label:'Добавить',primary:true,onClick:()=>handleSendFriendRequest(player.user_id)};
+      results.append(createPlayerRow(player,[action]));
+    });
+    status.textContent = players.length ? `Найдено игроков: ${players.length}` : 'Игроки с таким никнеймом не найдены.';
+  } catch (error) {
+    status.textContent = error?.message || 'Не удалось выполнить поиск.';
+  }
+}
+async function handleSendFriendRequest(targetId) {
+  try {
+    await sendFriendRequest(state.user.id,targetId);
+    toast('Заявка в друзья отправлена.');
+    await loadFriendsPage();
+    await runFriendSearch();
+  } catch (error) {
+    toast(error?.message || 'Не удалось отправить заявку.');
+  }
+}
+async function handleFriendRequest(requestId,status) {
+  try {
+    await answerFriendRequest(state.user.id,requestId,status);
+    toast(status==='accepted' ? 'Теперь вы друзья.' : 'Заявка отклонена.');
+    await loadFriendsPage();
+    await loadHomeFriends(true);
+  } catch (error) {
+    toast(error?.message || 'Не удалось обработать заявку.');
+  }
+}
+async function handleRemoveFriend(relationId) {
+  try {
+    await removeFriend(state.user.id,relationId);
+    toast('Игрок удалён из друзей.');
+    await loadFriendsPage();
+    await loadHomeFriends(true);
+  } catch (error) {
+    toast(error?.message || 'Не удалось удалить игрока.');
+  }
+}
+$('#friend-search-button').addEventListener('click', runFriendSearch);
+$('#friend-search').addEventListener('keydown', event => { if (event.key === 'Enter') runFriendSearch(); });
 
 const profileOverlay = $('#profile-overlay');
 let pendingAvatar = '';
