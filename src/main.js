@@ -36,8 +36,10 @@ async function hydrateProfile() {
     const remote = await fetchProfile();
     if (remote) {
       state.profile = { nickname: remote.nickname, avatar: remote.avatar_data || '' };
-    } else if (cached.nickname || cached.avatar) {
-      const saved = await persistProfile(state.user.id, cached);
+    } else {
+      const fallbackName = (state.user.name || state.user.email?.split('@')[0] || 'Игрок').trim();
+      const nickname = cached.nickname || (fallbackName.length >= 2 ? fallbackName : `Игрок${String(state.user.id).slice(0,4)}`);
+      const saved = await persistProfile(state.user.id, {nickname,avatar:cached.avatar || ''});
       state.profile = { nickname: saved.nickname, avatar: saved.avatar_data || '' };
     }
     localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile || {}));
