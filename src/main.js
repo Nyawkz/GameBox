@@ -17,7 +17,8 @@ function initials(user) {
 }
 function profilePrefs() {
   const key = state.user?.id || state.user?.email || 'guest';
-  return JSON.parse(localStorage.getItem(`gamebox.profile.${key}`) || '{}');
+  try { return JSON.parse(localStorage.getItem(`gamebox.profile.${key}`) || '{}'); }
+  catch { return {}; }
 }
 function displayName(user) {
   const saved = profilePrefs();
@@ -85,7 +86,6 @@ $('#profile-auth-action').addEventListener('click', () => state.user ? handleSig
 $('#settings-auth-action').addEventListener('click', () => state.user ? handleSignOut() : openAuth('login'));
 $('#friends-login').addEventListener('click', () => openAuth('login'));
 $('#add-friend').addEventListener('click', () => state.user ? toast('Поиск друзей появится в следующем обновлении.') : openAuth('login'));
-$('#hero-profile').addEventListener('click', () => showView('profile'));
 $('#profile-chip').addEventListener('click', () => showView('profile'));
 $('#notifications').addEventListener('click', () => toast('Пока новых уведомлений нет.'));
 $$('[data-auth-mode]').forEach(button => button.addEventListener('click', () => setAuthMode(button.dataset.authMode)));
@@ -188,7 +188,7 @@ function renderUser() {
   const prefs = profilePrefs();
   const name = user ? displayName(user) : 'Гость GameBox';
   const mark = initials(user);
-  ['hero-avatar','strip-avatar','profile-avatar','top-avatar'].forEach(id => {
+  ['strip-avatar','profile-avatar','top-avatar'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.textContent = mark;
@@ -197,8 +197,7 @@ function renderUser() {
   });
   $('#strip-name').textContent = name;
   $('#strip-status').textContent = user ? (user.email || 'Аккаунт GameBox') : 'Войди, чтобы сохранять прогресс';
-  $('#welcome-copy').textContent = user ? `С возвращением, ${name}. Что будем запускать сегодня?` : 'Открывай новые миры. Находи игры по настроению.';
-  $('#top-name').textContent = name;
+    $('#top-name').textContent = name;
   $('#profile-name').textContent = name;
   $('#profile-email').textContent = user?.email || 'Войди, чтобы открыть профиль';
   $('#settings-account').textContent = user ? `Выполнен вход: ${user.email}` : 'Ты используешь GameBox как гость.';
