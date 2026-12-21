@@ -270,9 +270,9 @@ $('#reset-profile').addEventListener('click', () => {
 });
 
 
-$('#clear-search')?.addEventListener('click', () => { $('#global-search').value = ''; activeCategory = 'Все'; $('.filter-chip').forEach((chip,index) => chip.classList.toggle('selected', index === 0)); renderCatalog(); });
-$('.filter-chip').forEach(button => button.addEventListener('click', () => {
-  $$('.filter-chip').forEach(chip => chip.classList.remove('selected'));
+$('#clear-search')?.addEventListener('click', () => { $('#global-search').value = ''; activeCategory = 'Все'; $$('.filter-chip').forEach((chip,index) => chip.classList.toggle('selected', index === 0)); renderCatalog(); });
+$$('.filter-chip').forEach(button => button.addEventListener('click', () => {
+  $$$('.filter-chip').forEach(chip => chip.classList.remove('selected'));
   button.classList.add('selected');
   toast(button.textContent === 'Все' ? 'Показаны все доступные проекты.' : `Фильтр «${button.textContent}» будет применён к каталогу игр.`);
 }));
@@ -336,9 +336,9 @@ function toggleFavorite(id) {
   renderHomeGames(); renderCatalog(); renderLibrary();
   toast(favorites.has(id) ? 'Добавлено в библиотеку.' : 'Удалено из библиотеки.');
 }
-$('.filter-chip').forEach(button => button.addEventListener('click', () => {
+$$('.filter-chip').forEach(button => button.addEventListener('click', () => {
   activeCategory = button.dataset.category || button.textContent.trim();
-  $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip === button));
+  $$('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip === button));
   renderCatalog();
 }));
 $('#global-search').addEventListener('input', () => {
