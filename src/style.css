@@ -96,3 +96,9 @@
 .notification-count[hidden],#notification-dot[hidden]{display:none}
 
 #friends-guest[hidden]{display:none!important}
+
+.game-footer{display:flex;align-items:center;justify-content:flex-end;padding:0 12px 12px}
+.game-launch{display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:30px;padding:0 12px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-size:10px;font-weight:800;transition:filter .15s ease}
+.game-launch:hover{filter:brightness(1.1)}
+.game-coming{padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:9px;font-weight:700}
+.feature-info .round-arrow{display:grid;place-items:center;text-decoration:none}
