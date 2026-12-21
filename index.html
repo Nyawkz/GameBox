@@ -48,7 +48,7 @@
       </section>
       <section class="friends-section">
         <div class="section-heading"><div><h2>Друзья</h2><p>Те, с кем можно играть вместе</p></div><button class="text-button" data-go="friends">Все друзья <span>→</span></button></div>
-        <div class="friends-row" id="friends-row"><div class="friend-add"><button id="add-friend" aria-label="Добавить друга"><span>＋</span></button><small>Добавить</small></div><div class="friends-empty">Пока нет друзей. Пригласи знакомых присоединиться к GameBox.</div></div>
+        <div class="friends-row" id="friends-row"><div class="friend-add"><button id="add-friend" aria-label="Найти друзей"><span>＋</span></button><small>Добавить</small></div><div class="home-friends-list" id="home-friends-list"></div><div class="friends-empty" id="home-friends-empty">Войди и найди друзей, чтобы играть вместе.</div></div>
       </section>
       <section class="featured-section">
         <div class="section-heading"><div><h2>Рекомендуем тебе</h2><p>Подборка миров, которые стоит открыть</p></div><button class="text-button" data-go="discover">Каталог <span>→</span></button></div>
@@ -72,7 +72,28 @@
 
     <section class="view" id="view-library"><div class="page-heading"><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h1>Библиотека</h1><p class="muted">Сохранённые и недавно запущенные игры.</p></div><div class="game-grid catalog-grid" id="library-grid"></div><div class="empty-panel" id="library-empty"><span class="empty-icon">▤</span><h2>Пока здесь пусто</h2><p>Добавляй игры в библиотеку, чтобы быстро возвращаться к ним.</p><button class="primary-small" data-go="discover">Найти игры</button></div></section>
 
-    <section class="view" id="view-friends"><div class="page-heading"><p class="eyebrow">ИГРАЙ ВМЕСТЕ</p><h1>Друзья</h1><p class="muted">Добавляй игроков и собирай свою компанию.</p></div><div class="empty-panel"><span class="empty-icon">♧</span><h2>Твоя команда начинается здесь</h2><p>Система друзей появится в следующем этапе разработки GameBox.</p><button class="primary-small" id="friends-login">Войти в аккаунт</button></div></section>
+    <section class="view" id="view-friends">
+      <div class="page-heading"><p class="eyebrow">ИГРАЙ ВМЕСТЕ</p><h1>Друзья</h1><p class="muted">Находи игроков, отправляй заявки и собирай свою компанию.</p></div>
+      <div class="empty-panel" id="friends-guest"><span class="empty-icon">♧</span><h2>Твоя команда начинается здесь</h2><p>Войди в GameBox, чтобы находить игроков и добавлять их в друзья.</p><button class="primary-small" id="friends-login">Войти в аккаунт</button></div>
+      <div class="friends-app" id="friends-app" hidden>
+        <section class="settings-card friend-search-panel">
+          <h2>Найти игрока</h2>
+          <div class="friend-search-row"><input id="friend-search" type="search" maxlength="24" placeholder="Введи никнейм игрока"><button class="primary-small" id="friend-search-button">Найти</button></div>
+          <p class="friend-feedback" id="friend-search-status">Поиск по публичным игровым профилям GameBox.</p>
+          <div class="friend-results" id="friend-search-results"></div>
+        </section>
+        <section class="settings-card">
+          <h2>Заявки в друзья</h2>
+          <div class="friend-subsection"><h3>Входящие</h3><div id="incoming-requests"></div><p class="friend-empty" id="incoming-empty">Новых заявок нет.</p></div>
+          <div class="friend-subsection"><h3>Отправленные</h3><div id="outgoing-requests"></div><p class="friend-empty" id="outgoing-empty">Отправленных заявок нет.</p></div>
+        </section>
+        <section class="settings-card">
+          <h2>Мои друзья</h2>
+          <div class="friend-list" id="friend-list-items"></div>
+          <p class="friend-empty" id="friends-empty">Пока никого нет. Найди первого друга выше.</p>
+        </section>
+      </div>
+    </section>
 
     <section class="view" id="view-profile"><div class="page-heading"><p class="eyebrow">ТВОЙ АККАУНТ</p><h1>Профиль</h1></div><div class="account-panel"><span class="avatar avatar-xl" id="profile-avatar">?</span><div class="account-details"><h2 id="profile-name">Гость GameBox</h2><p id="profile-email">Войди, чтобы открыть профиль</p><span class="account-badge">GAMEBOX PLAYER</span></div><button class="subtle-button" id="profile-auth-action">Войти</button></div><div class="settings-card profile-edit-card"><div><h3>Игровой профиль</h3><p>Измени имя и изображение, которые видишь в GameBox на этом устройстве.</p></div><button class="subtle-button" id="edit-profile">Настроить профиль</button></div></section>
 
