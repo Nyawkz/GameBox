@@ -66,3 +66,11 @@ GameBox использует Neon Auth. Публичный адрес серви
 - `.github/workflows/deploy.yml` — публикация.
 
 Переводы документации перечислены в корневом [README.md](README.md).
+
+## Опубликованные проекты
+
+- [Chess Chaos](https://nyawkz.github.io/chess-chaos/) — шахматы с AI, Stockfish и онлайн-режимом.
+- [Chemistry Lab](https://nyawkz.github.io/chemistry/) — интерактивная 3D-лаборатория.
+- [NPC — Dummy Lab](https://nyawkz.github.io/npc/) — экспериментальная песочница с NPC.
+- [Tech Business](https://nyawkz.github.io/tech-buisness/) — симулятор технологической компании.
+- [Shelter Sonara](https://nyawkz.github.io/bunker/) — генератор персонажей и катастроф для настольной игры «Бункер».
