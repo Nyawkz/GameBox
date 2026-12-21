@@ -1,23 +1,34 @@
 # GameBox
 
-**GameBox** is an open gaming platform for launching, creating, and sharing browser games.
+**GameBox** is an open gaming platform by Sonara for discovering, launching, and sharing browser games.
 
-## Current status
+## Project status
 
-The project is at an early development stage. The repository currently contains a responsive landing page with email-and-password registration and sign-in through Supabase Auth. Google and GitHub sign-in are marked as in development and are not active yet.
+GameBox is in early development. The repository currently contains a responsive platform shell with authentication, a catalog of demo concepts, and basic player settings.
 
-## Initial features
+## Available features
 
-- Email and password registration and sign-in.
-- Persistent user session with token refresh.
-- Light and dark themes: the initial theme follows the device preference, and a manual choice is remembered.
-- Responsive layout for mobile and desktop.
-- Basic PWA support and offline caching of the application shell.
-- GitHub Pages deployment through GitHub Actions.
+- Email-and-password registration with one-time email verification.
+- Email-and-password sign-in.
+- Google sign-in powered by Neon Auth (using Neon shared OAuth credentials).
+- Persistent session restoration.
+- Home page with a player profile, friends area, featured banner, and game cards.
+- Local nickname and avatar editing.
+- Searchable game catalog with category filters.
+- Local favorites library.
+- Light and dark themes with system preference support.
+- PWA installation and basic offline shell caching.
+- Responsive layout with a right-side vertical navigation rail.
+
+## Not implemented yet
+
+The game cards are demo concepts, not published playable games. Friend relationships, online presence, achievements, and cross-device profile synchronization are not implemented. Nickname, avatar, and library preferences are currently stored in the browser on the current device.
+
+GitHub sign-in is not configured yet. For production use, configure your own Google OAuth credentials instead of relying on Neon shared credentials.
 
 ## Technology
 
-HTML, CSS, JavaScript (ES modules), Supabase Auth REST API, GitHub Pages, and GitHub Actions.
+HTML, CSS, JavaScript (ES modules), Neon Auth, GitHub Pages, GitHub Actions, and PWA.
 
 ## Run locally
 
@@ -31,29 +42,27 @@ npm run build
 
 The static site is generated in `dist/`.
 
-## Configure Supabase
+## Authentication
 
-1. Create a Supabase project for GameBox.
-2. Copy the Project URL and the public publishable key (or compatible anon key).
-3. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `src/config.js`.
-4. Enable the Email provider in Authentication and configure redirect URLs for GitHub Pages.
-5. Never put a `service_role` or secret key in client-side code. The public key is intended for browser use; application data must additionally be protected with RLS policies.
+GameBox uses Neon Auth. Its public endpoint is configured in `src/config.js`. Never put database passwords, private keys, or server secrets in browser code.
 
-Registration and sign-in remain disabled while `src/config.js` contains placeholder values.
+Manage authentication settings and trusted redirect origins in Neon Console. Localhost is allowed for development.
 
-## Deploy to GitHub Pages
+## Deployment
 
-Open **Settings → Pages** and select **GitHub Actions** as the publishing source. The workflow `.github/workflows/deploy.yml` builds the site and publishes `dist/` on every push to `main`.
+Open **Settings → Pages** and select **GitHub Actions** as the publishing source. The workflow `.github/workflows/deploy.yml` builds the site and publishes `dist/` after pushes to `main`.
 
-After a successful deployment: https://nyawkz.github.io/GameBox/
+Website: https://nyawkz.github.io/GameBox/
 
 ## Structure
 
-- `index.html` — landing page.
-- `src/` — client logic, styles, and Supabase configuration.
-- `manifest.json` — PWA manifest.
-- `sw.js` — service worker.
-- `scripts/build.mjs` — static build script.
-- `.github/workflows/deploy.yml` — deployment automation.
+- `index.html` — platform interface.
+- `src/main.js` — interface logic.
+- `src/auth.js` — Neon Auth integration.
+- `src/config.js` — public authentication configuration.
+- `src/style.css` — styles.
+- `manifest.json` and `sw.js` — PWA manifest and offline cache.
+- `scripts/build.mjs` — build script.
+- `.github/workflows/deploy.yml` — deployment workflow.
 
 See the root [README.md](README.md) for all translations.
