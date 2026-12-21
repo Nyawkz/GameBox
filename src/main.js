@@ -12,7 +12,7 @@ const authPassword = $('#auth-password');
 const authOtp = $('#auth-otp');
 
 function initials(user) {
-  const name = user?.name || user?.email?.split('@')[0] || '?';
+  const name = profilePrefs().nickname || user?.name || user?.email?.split('@')[0] || '?';
   return name.trim().split(/[\s._-]+/).slice(0, 2).map(part => part[0]?.toUpperCase() || '').join('') || '?';
 }
 function profilePrefs() {
@@ -79,7 +79,8 @@ function closeAuth() {
   document.body.classList.remove('dialog-open');
   authMessage.textContent = '';
 }
-$$('[data-close-auth]').forEach(button => button.addEventListener('click', closeAuth));
+$('[data-close-auth]').forEach(button => button.addEventListener('click', closeAuth));
+document.addEventListener('keydown', event => { if (event.key === 'Escape') { if (!profileOverlay?.hidden) closeProfileEditor(); else if (!overlay.hidden) closeAuth(); } });
 $('#open-auth').addEventListener('click', () => openAuth('login'));
 $('#strip-action').addEventListener('click', () => state.user ? showView('profile') : openAuth('signup'));
 $('#profile-auth-action').addEventListener('click', () => state.user ? handleSignOut() : openAuth('login'));
@@ -268,11 +269,21 @@ $('#profile-avatar-file').addEventListener('change', event => {
   }
   const reader = new FileReader();
   reader.onload = () => {
-    pendingAvatar = String(reader.result);
-    $('#avatar-preview').style.backgroundImage = `url("${pendingAvatar}")`;
-    $('#avatar-preview').textContent = '';
-    $('#avatar-preview').classList.add('has-image');
-    $('#profile-edit-message').textContent = 'Изображение готово к сохранению.';
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      pendingAvatar = canvas.toDataURL('image/webp', 0.82);
+      $('#avatar-preview').style.backgroundImage = `url("${pendingAvatar}")`;
+      $('#avatar-preview').textContent = '';
+      $('#avatar-preview').classList.add('has-image');
+      $('#profile-edit-message').textContent = 'Изображение подготовлено и уменьшено для быстрой загрузки.';
+    };
+    image.onerror = () => { $('#profile-edit-message').textContent = 'Не удалось прочитать изображение.'; };
+    image.src = String(reader.result);
   };
   reader.readAsDataURL(file);
 });
@@ -283,10 +294,14 @@ $('#save-profile').addEventListener('click', () => {
     return;
   }
   const key = state.user?.id || state.user?.email || 'guest';
-  localStorage.setItem(`gamebox.profile.${key}`, JSON.stringify({nickname, avatar:pendingAvatar}));
-  renderUser();
-  closeProfileEditor();
-  toast('Профиль обновлён на этом устройстве.');
+  try {
+    localStorage.setItem(`gamebox.profile.${key}`, JSON.stringify({nickname, avatar:pendingAvatar}));
+    renderUser();
+    closeProfileEditor();
+    toast('Профиль обновлён на этом устройстве.');
+  } catch {
+    $('#profile-edit-message').textContent = 'Не хватило места в хранилище браузера. Выбери изображение поменьше.';
+  }
 });
 $('#reset-profile').addEventListener('click', () => {
   const key = state.user?.id || state.user?.email || 'guest';
