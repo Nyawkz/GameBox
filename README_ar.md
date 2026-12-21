@@ -66,3 +66,11 @@ npm run build
 - `.github/workflows/deploy.yml` — سير عمل النشر.
 
 راجع ملف [README.md](README.md) الرئيسي للاطلاع على جميع الترجمات.
+
+## المشاريع المنشورة
+
+- [Chess Chaos](https://nyawkz.github.io/chess-chaos/) — شطرنج مع الذكاء الاصطناعي وStockfish واللعب عبر الإنترنت.
+- [Chemistry Lab](https://nyawkz.github.io/chemistry/) — مختبر ثلاثي الأبعاد تفاعلي.
+- [NPC — Dummy Lab](https://nyawkz.github.io/npc/) — مساحة تجريبية لشخصية NPC.
+- [Tech Business](https://nyawkz.github.io/tech-buisness/) — محاكي شركة تقنية.
+- [Shelter Sonara](https://nyawkz.github.io/bunker/) — مولّد شخصيات وكوارث للعبة الطاولة Bunker.
