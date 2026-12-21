@@ -63,6 +63,10 @@ export async function answerFriendRequest(userId, requestId, status) {
     .select(columns).limit(1);
   if (error) throw error;
   if (!data?.length) throw new Error('Заявка уже обработана или недоступна.');
+  if (status === 'declined') {
+    const removed = await client.from('gamebox_friend_requests').delete().eq('id',requestId);
+    if (removed.error) throw removed.error;
+  }
   return data[0];
 }
 
