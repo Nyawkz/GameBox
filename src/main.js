@@ -396,7 +396,7 @@ async function loadFriendsPage() {
     outgoingList.replaceChildren();
     requests.outgoing.forEach(request => {
       const player = outgoingMap.get(request.addressee_id) || {nickname:'Игрок GameBox'};
-      outgoingList.append(createPlayerRow(player,[{label:'Ожидает ответа',disabled:true}]));
+      outgoingList.append(createPlayerRow(player,[{label:'Отменить',onClick:()=>handleRemoveFriend(request.id)}]));
     });
     setFriendEmpty('outgoing-empty', requests.outgoing.length === 0);
     const friendList = $('#friend-list-items');
