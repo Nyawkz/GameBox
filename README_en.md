@@ -22,7 +22,7 @@ GameBox is in early development. The repository currently contains a responsive 
 
 ## Not implemented yet
 
-The game cards are demo concepts, not published playable games. Online presence and game achievements are not implemented yet. Player search, friend requests, and the friends list are available. A signed-in user's nickname and avatar are stored in the Neon Data API and are available after signing in on another device. Guest settings and the favorites library are still stored locally in the browser.
+The game cards are demo concepts, not published playable games. Online presence and game achievements are not implemented yet. Player search, friend requests, and the friends list are available. Nicknames and avatars are visible to signed-in players in search; email addresses are never exposed. A signed-in user's nickname and avatar are stored in the Neon Data API and are available after signing in on another device. Guest settings and the favorites library are still stored locally in the browser.
 
 GitHub sign-in is not configured yet. For production use, configure your own Google OAuth credentials instead of relying on Neon shared credentials.
 
