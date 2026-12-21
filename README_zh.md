@@ -1,23 +1,34 @@
 # GameBox
 
-**GameBox** 是一个开放的游戏平台，用于运行、创建和分享浏览器游戏。
+**GameBox** 是 Sonara 推出的开放式游戏平台，用于发现、启动和分享浏览器游戏。
 
-## 当前状态
+## 项目状态
 
-项目仍处于早期开发阶段。当前仓库包含一个响应式起始页面，支持通过 Supabase Auth 使用电子邮箱和密码注册及登录。Google 和 GitHub 登录标记为开发中，目前尚未启用。
+GameBox 仍处于早期开发阶段。当前仓库包含一个响应式平台界面、用户身份验证、演示概念游戏目录以及基础玩家设置。
 
-## 初始版本功能
+## 已实现功能
 
-- 使用电子邮箱和密码注册及登录。
-- 持久化用户会话并刷新令牌。
-- 浅色和深色主题：默认主题遵循设备设置，手动选择会被保存。
-- 适配手机和桌面的响应式布局。
-- 基础 PWA 支持，并缓存应用外壳以便离线访问。
-- 通过 GitHub Actions 发布到 GitHub Pages。
+- 使用电子邮箱和密码注册，并通过一次性验证码验证邮箱。
+- 使用电子邮箱和密码登录。
+- 通过 Neon Auth 使用 Google 登录（使用 Neon 提供的共享 OAuth 凭据）。
+- 恢复已保存的用户会话。
+- 首页包含玩家资料、好友区域、推荐横幅和游戏卡片。
+- 在本地修改昵称和头像。
+- 支持搜索和分类筛选的游戏目录。
+- 本地收藏游戏库。
+- 浅色和深色主题，并支持跟随系统设置。
+- PWA 安装和基础离线缓存。
+- 响应式界面，右侧设有垂直导航栏。
 
-## 技术
+## 尚未实现的功能
 
-HTML、CSS、JavaScript（ES modules）、Supabase Auth REST API、GitHub Pages 和 GitHub Actions。
+目录中的游戏卡片只是演示概念，并非已发布的可玩游戏。好友关系、在线状态、成就以及跨设备资料同步尚未实现。昵称、头像和收藏列表目前保存在当前设备的浏览器中。
+
+GitHub 登录尚未配置。正式上线前，建议配置自己的 Google OAuth 凭据。
+
+## 技术栈
+
+HTML、CSS、JavaScript（ES 模块）、Neon Auth、GitHub Pages、GitHub Actions 和 PWA。
 
 ## 本地运行
 
@@ -29,22 +40,29 @@ npm run check
 npm run build
 ```
 
-静态网站会生成在 `dist/` 目录中。
+静态构建文件将生成在 `dist/` 目录中。
 
-## 配置 Supabase
+## 身份验证
 
-1. 为 GameBox 创建一个 Supabase 项目。
-2. 复制 Project URL 和公开的 publishable key（或兼容的 anon key）。
-3. 将它们填入 `src/config.js` 中的 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`。
-4. 在 Authentication 设置中启用 Email 提供方，并为 GitHub Pages 配置重定向 URL。
-5. 切勿将 `service_role` 或 secret key 放入客户端代码。公开密钥可用于浏览器；应用数据访问还必须通过 RLS 策略进行保护。
+GameBox 使用 Neon Auth。公开服务端点配置在 `src/config.js` 中。请勿将数据库密码、私钥或服务器密钥放入浏览器端代码。
 
-当 `src/config.js` 中仍是占位值时，注册和登录会保持禁用状态。
+身份验证设置和受信任的重定向来源可在 Neon Console 中管理。开发时允许使用 localhost。
 
-## 发布到 GitHub Pages
+## 部署
 
-打开仓库的 **Settings → Pages**，将发布来源设为 **GitHub Actions**。`.github/workflows/deploy.yml` 会构建网站，并在每次推送到 `main` 时发布 `dist/`。
+在 **Settings → Pages** 中选择 **GitHub Actions** 作为发布来源。工作流 `.github/workflows/deploy.yml` 会在每次推送到 `main` 后构建网站并发布 `dist/`。
 
-成功发布后：https://nyawkz.github.io/GameBox/
+网站：https://nyawkz.github.io/GameBox/
 
-请查看根目录的 [README.md](README.md) 获取所有语言版本。
+## 项目结构
+
+- `index.html` — 平台界面。
+- `src/main.js` — 界面逻辑。
+- `src/auth.js` — Neon Auth 集成。
+- `src/config.js` — 公开身份验证配置。
+- `src/style.css` — 样式。
+- `manifest.json` 和 `sw.js` — PWA 清单和离线缓存。
+- `scripts/build.mjs` — 构建脚本。
+- `.github/workflows/deploy.yml` — 自动部署工作流。
+
+所有语言版本请参阅根目录的 [README.md](README.md)。
