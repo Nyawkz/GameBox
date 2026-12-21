@@ -4,7 +4,7 @@ import { searchPlayers, getFriendRequests, getFriends, getProfiles, sendFriendRe
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { user: null, profile: null, pendingFriendCount: 0, authMode: 'signup', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
+const state = { user: null, profile: null, pendingFriendCount: 0, authMode: 'login', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
 const overlay = $('#auth-overlay');
 const authForm = $('#auth-form');
 const authMessage = $('#auth-message');
@@ -103,6 +103,7 @@ function openAuth(mode = 'signup') {
   setTimeout(() => authEmail.focus(), 40);
 }
 function closeAuth() {
+  if (!state.user) return;
   overlay.hidden = true;
   document.body.classList.remove('dialog-open');
   authMessage.textContent = '';
@@ -207,6 +208,7 @@ authForm.addEventListener('submit', async event => {
     state.user = result?.user || await getCurrentUser();
     if (!state.user) throw new Error('Не удалось получить сессию. Попробуй ещё раз.');
     await hydrateProfile();
+    $('#app').hidden = false;
     closeAuth();
     renderUser();
     toast('Ты вошёл в GameBox.');
@@ -236,9 +238,10 @@ async function handleSignOut() {
     await signOut();
     state.user = null;
     state.profile = null;
+    state.pendingFriendCount = 0;
+    $('#app').hidden = true;
     renderUser();
-    showView('home');
-    toast('Ты вышел из аккаунта.');
+    openAuth('login');
   } catch (error) { toast(error?.message || 'Не удалось выйти из аккаунта.'); }
 }
 function renderUser() {
@@ -673,5 +676,24 @@ $('#global-search').addEventListener('input', () => {
 });
 renderHomeGames(); renderCatalog(); renderLibrary();
 
-getCurrentUser().then(async user => { state.user = user; await hydrateProfile(); renderUser(); }).catch(error => console.warn('GameBox session check:', error));
+getCurrentUser().then(async user => {
+  state.user = user;
+  if (user) {
+    await hydrateProfile();
+    $('#app').hidden = false;
+    overlay.hidden = true;
+    document.body.classList.remove('dialog-open');
+    renderUser();
+  } else {
+    setAuthMode('login');
+    overlay.hidden = false;
+    document.body.classList.add('dialog-open');
+    authEmail.focus();
+  }
+}).catch(error => {
+  console.warn('GameBox session check:', error);
+  setAuthMode('login');
+  overlay.hidden = false;
+  document.body.classList.add('dialog-open');
+});
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
