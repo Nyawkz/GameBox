@@ -1,13 +1,21 @@
-import { NEON_AUTH_URL } from './config.js';
+import { NEON_AUTH_URL, NEON_DATA_API_URL } from './config.js';
 
-let authClientPromise;
+let neonClientPromise;
 
-function getAuthClient() {
-  if (!authClientPromise) {
-    authClientPromise = import('https://esm.sh/@neon/neon-js@0.10.3/auth?bundle')
-      .then(({ createAuthClient }) => createAuthClient(NEON_AUTH_URL));
+export function getNeonClient() {
+  if (!neonClientPromise) {
+    neonClientPromise = import('https://esm.sh/@neon/neon-js@0.10.3?bundle')
+      .then(({ createClient }) => createClient({
+        auth: { url: NEON_AUTH_URL },
+        dataApi: { url: NEON_DATA_API_URL }
+      }));
   }
-  return authClientPromise;
+  return neonClientPromise;
+}
+
+async function getAuthClient() {
+  const client = await getNeonClient();
+  return client.auth;
 }
 
 export const isConfigured = () => Boolean(NEON_AUTH_URL);
