@@ -15,8 +15,13 @@ function initials(user) {
   const name = user?.name || user?.email?.split('@')[0] || '?';
   return name.trim().split(/[\s._-]+/).slice(0, 2).map(part => part[0]?.toUpperCase() || '').join('') || '?';
 }
+function profilePrefs() {
+  const key = state.user?.id || state.user?.email || 'guest';
+  return JSON.parse(localStorage.getItem(`gamebox.profile.${key}`) || '{}');
+}
 function displayName(user) {
-  return user?.name || user?.email?.split('@')[0] || 'Игрок';
+  const saved = profilePrefs();
+  return saved.nickname || user?.name || user?.email?.split('@')[0] || 'Игрок';
 }
 function toast(message) {
   const el = $('#toast');
@@ -54,6 +59,8 @@ function showView(view) {
   $('#right-rail').classList.remove('mobile-open');
   $('#main-content').scrollTo({ top: 0, behavior: 'smooth' });
   if (view === 'profile' || view === 'settings') renderUser();
+  if (view === 'library') renderLibrary();
+  if (view === 'discover') renderCatalog();
 }
 $$('.rail-link[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
 $$('[data-go]').forEach(button => button.addEventListener('click', () => showView(button.dataset.go)));
@@ -178,9 +185,16 @@ async function handleSignOut() {
 }
 function renderUser() {
   const user = state.user;
+  const prefs = profilePrefs();
   const name = user ? displayName(user) : 'Гость GameBox';
   const mark = initials(user);
-  ['hero-avatar','strip-avatar','profile-avatar','top-avatar'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = mark; });
+  ['hero-avatar','strip-avatar','profile-avatar','top-avatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = mark;
+    el.style.backgroundImage = prefs.avatar ? `url("${prefs.avatar}")` : '';
+    el.classList.toggle('has-image', Boolean(prefs.avatar));
+  });
   $('#strip-name').textContent = name;
   $('#strip-status').textContent = user ? (user.email || 'Аккаунт GameBox') : 'Войди, чтобы сохранять прогресс';
   $('#welcome-copy').textContent = user ? `С возвращением, ${name}. Что будем запускать сегодня?` : 'Открывай новые миры. Находи игры по настроению.';
@@ -190,22 +204,148 @@ function renderUser() {
   $('#settings-account').textContent = user ? `Выполнен вход: ${user.email}` : 'Ты используешь GameBox как гость.';
   $('#open-auth').hidden = Boolean(user);
   $('#profile-chip').hidden = !user;
+  $('#edit-profile').textContent = user ? 'Настроить профиль' : 'Настроить гостевой профиль';
   $('#strip-action').textContent = user ? 'Мой профиль →' : 'Войти в аккаунт →';
   $('#profile-auth-action').textContent = user ? 'Выйти' : 'Войти';
   $('#settings-auth-action').textContent = user ? 'Выйти' : 'Войти';
   $('#friends-row').classList.toggle('signed-in', Boolean(user));
 }
-$('#global-search').addEventListener('input', event => {
-  const query = event.target.value.trim().toLowerCase();
-  if (query) showView('discover');
-  $$('.game-card').forEach(card => { card.hidden = Boolean(query) && !card.textContent.toLowerCase().includes(query); });
+
+const profileOverlay = $('#profile-overlay');
+let pendingAvatar = '';
+function openProfileEditor() {
+  const prefs = profilePrefs();
+  $('#profile-nickname').value = prefs.nickname || (state.user?.name || state.user?.email?.split('@')[0] || '');
+  pendingAvatar = prefs.avatar || '';
+  const preview = $('#avatar-preview');
+  preview.textContent = initials(state.user);
+  preview.style.backgroundImage = pendingAvatar ? `url("${pendingAvatar}")` : '';
+  preview.classList.toggle('has-image', Boolean(pendingAvatar));
+  $('#profile-edit-message').textContent = 'PNG, JPG или WebP · до 2 МБ';
+  profileOverlay.hidden = false;
+  document.body.classList.add('dialog-open');
+}
+function closeProfileEditor() {
+  profileOverlay.hidden = true;
+  document.body.classList.remove('dialog-open');
+}
+$('#edit-profile').addEventListener('click', openProfileEditor);
+$('[data-close-profile]').forEach(button => button.addEventListener('click', closeProfileEditor));
+$('#profile-avatar-file').addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    $('#profile-edit-message').textContent = 'Выбери PNG, JPG или WebP размером до 2 МБ.';
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingAvatar = String(reader.result);
+    $('#avatar-preview').style.backgroundImage = `url("${pendingAvatar}")`;
+    $('#avatar-preview').textContent = '';
+    $('#avatar-preview').classList.add('has-image');
+    $('#profile-edit-message').textContent = 'Изображение готово к сохранению.';
+  };
+  reader.readAsDataURL(file);
 });
-$$('.filter-chip').forEach(button => button.addEventListener('click', () => {
+$('#save-profile').addEventListener('click', () => {
+  const nickname = $('#profile-nickname').value.trim();
+  if (nickname.length < 2) {
+    $('#profile-edit-message').textContent = 'Никнейм должен содержать минимум 2 символа.';
+    return;
+  }
+  const key = state.user?.id || state.user?.email || 'guest';
+  localStorage.setItem(`gamebox.profile.${key}`, JSON.stringify({nickname, avatar:pendingAvatar}));
+  renderUser();
+  closeProfileEditor();
+  toast('Профиль обновлён на этом устройстве.');
+});
+$('#reset-profile').addEventListener('click', () => {
+  const key = state.user?.id || state.user?.email || 'guest';
+  localStorage.removeItem(`gamebox.profile.${key}`);
+  pendingAvatar = '';
+  renderUser();
+  closeProfileEditor();
+  toast('Локальные настройки профиля сброшены.');
+});
+
+
+$('#clear-search')?.addEventListener('click', () => { $('#global-search').value = ''; activeCategory = 'Все'; $('.filter-chip').forEach((chip,index) => chip.classList.toggle('selected', index === 0)); renderCatalog(); });
+$('.filter-chip').forEach(button => button.addEventListener('click', () => {
   $$('.filter-chip').forEach(chip => chip.classList.remove('selected'));
   button.classList.add('selected');
   toast(button.textContent === 'Все' ? 'Показаны все доступные проекты.' : `Фильтр «${button.textContent}» будет применён к каталогу игр.`);
 }));
-$('#catalog-grid').innerHTML = $('#game-grid').innerHTML;
+const gameCatalog = [
+  {id:'arcade-district',name:'Arcade District',category:'Аркады',tag:'ARCADE',symbol:'✦',art:'one',description:'Короткие игровые испытания и рекорды.'},
+  {id:'unknown-worlds',name:'Unknown Worlds',category:'Приключения',tag:'ADVENTURE',symbol:'◈',art:'two',description:'Исследуй неизвестные пространства.'},
+  {id:'open-playground',name:'Open Playground',category:'Песочницы',tag:'SANDBOX',symbol:'⌁',art:'three',description:'Свобода экспериментов и творчества.'},
+  {id:'mindshift',name:'Mindshift',category:'Головоломки',tag:'PUZZLE',symbol:'⬡',art:'four',description:'Задачи, которые заставляют думать.'}
+];
+const favorites = new Set(JSON.parse(localStorage.getItem('gamebox.library') || '[]'));
+let activeCategory = 'Все';
+function createGameCard(game) {
+  const card = document.createElement('article');
+  card.className = 'game-card';
+  card.dataset.gameId = game.id;
+  card.dataset.category = game.category;
+  const art = document.createElement('div');
+  art.className = `game-art game-art-${game.art}`;
+  art.innerHTML = `<span class="game-symbol">${game.symbol}</span><span class="game-label">${game.tag}</span>`;
+  const meta = document.createElement('div');
+  meta.className = 'game-meta';
+  const info = document.createElement('div');
+  const title = document.createElement('strong'); title.textContent = game.name;
+  const subtitle = document.createElement('small'); subtitle.textContent = `${game.category} · Концепт`;
+  info.append(title, subtitle);
+  const favorite = document.createElement('button');
+  favorite.className = `favorite-button${favorites.has(game.id) ? ' saved' : ''}`;
+  favorite.type = 'button'; favorite.setAttribute('aria-label', favorites.has(game.id) ? 'Убрать из библиотеки' : 'Добавить в библиотеку');
+  favorite.textContent = favorites.has(game.id) ? '♥' : '♡';
+  favorite.addEventListener('click', () => toggleFavorite(game.id));
+  meta.append(info, favorite);
+  card.append(art, meta);
+  return card;
+}
+function renderCatalog() {
+  const query = $('#global-search').value.trim().toLocaleLowerCase('ru');
+  const catalog = $('#catalog-grid');
+  catalog.replaceChildren();
+  const matches = gameCatalog.filter(game =>
+    (activeCategory === 'Все' || game.category === activeCategory) &&
+    `${game.name} ${game.category} ${game.description}`.toLocaleLowerCase('ru').includes(query)
+  );
+  matches.forEach(game => catalog.append(createGameCard(game)));
+  $('#catalog-empty').hidden = matches.length > 0;
+  $('#catalog-count').textContent = `${matches.length} ${matches.length === 1 ? 'проект' : 'проекта'}`;
+}
+function renderHomeGames() {
+  const grid = $('#game-grid');
+  grid.replaceChildren(...gameCatalog.map(createGameCard));
+}
+function renderLibrary() {
+  const items = gameCatalog.filter(game => favorites.has(game.id));
+  const grid = $('#library-grid');
+  grid.replaceChildren(...items.map(createGameCard));
+  $('#library-empty').hidden = items.length > 0;
+}
+function toggleFavorite(id) {
+  if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  localStorage.setItem('gamebox.library', JSON.stringify([...favorites]));
+  renderHomeGames(); renderCatalog(); renderLibrary();
+  toast(favorites.has(id) ? 'Добавлено в библиотеку.' : 'Удалено из библиотеки.');
+}
+$('.filter-chip').forEach(button => button.addEventListener('click', () => {
+  activeCategory = button.dataset.category || button.textContent.trim();
+  $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip === button));
+  renderCatalog();
+}));
+$('#global-search').addEventListener('input', () => {
+  showView('discover');
+  renderCatalog();
+});
+renderHomeGames(); renderCatalog(); renderLibrary();
 
 getCurrentUser().then(user => { state.user = user; renderUser(); }).catch(error => console.warn('GameBox session check:', error));
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
