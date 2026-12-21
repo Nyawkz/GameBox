@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gamebox-shell-v16';
+const CACHE_NAME = 'gamebox-shell-v17';
 const SCOPE_URL = new URL('./', self.registration.scope);
 const SHELL = [
   new URL('./', SCOPE_URL).href,
@@ -10,7 +10,8 @@ const SHELL = [
   new URL('./src/auth.js', SCOPE_URL).href,
   new URL('./src/config.js', SCOPE_URL).href,
   new URL('./src/profile.js', SCOPE_URL).href,
-  new URL('./src/friends.js', SCOPE_URL).href
+  new URL('./src/friends.js', SCOPE_URL).href,
+  ...['TERMS_OF_SERVICE.md','PRIVACY_POLICY.md','PERSONAL_DATA_CONSENT.md','CONTENT_POLICY.md','COPYRIGHT_POLICY.md','DISCLAIMER.md','LICENSE'].map(path => new URL('./' + path, SCOPE_URL).href)
 ];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE_NAME);
