@@ -1,4 +1,2 @@
-// Public client configuration. Replace these values after creating the GameBox
-// Supabase project. Never put a service_role or secret key in browser code.
-export const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
-export const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY';
+// Public Neon Auth endpoint. No database password or server secret belongs in browser code.
+export const NEON_AUTH_URL = 'https://ep-sweet-sea-bhqdy0zo.neonauth.c-10.eu-central-1.aws.neon.tech/gamebox/auth';
