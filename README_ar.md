@@ -28,7 +28,7 @@
 
 ## التقنيات
 
-HTML وCSS وJavaScript (ES modules) وNeon Auth وGitHub Pages وGitHub Actions وPWA.
+HTML وCSS وJavaScript (ES modules) وNeon Auth وNeon Data API وGitHub Pages وGitHub Actions وPWA.
 
 ## التشغيل محليًا
 
