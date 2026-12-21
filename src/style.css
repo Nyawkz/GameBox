@@ -158,3 +158,6 @@
   .rail-link span{font-size:8px}
   .rail-link svg{width:18px;height:18px}
 }
+
+#view-home .profile-strip{display:none}
+@media(max-width:620px){.friends-section{margin-top:0}}
