@@ -28,7 +28,7 @@ El inicio de sesión con GitHub aún no está configurado. Para producción, se 
 
 ## Tecnologías
 
-HTML, CSS, JavaScript (módulos ES), Neon Auth, GitHub Pages, GitHub Actions y PWA.
+HTML, CSS, JavaScript (módulos ES), Neon Auth, Neon Data API, GitHub Pages, GitHub Actions y PWA.
 
 ## Ejecución local
 
