@@ -54,3 +54,7 @@
 }
 
 #install-app{min-width:125px}
+
+.oauth-soon-button{width:100%;height:43px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;opacity:.65;cursor:not-allowed}
+.oauth-soon-button small{float:right;margin-right:12px;padding:3px 6px;border-radius:5px;background:var(--surface2);font-size:9px}
+.github-logo{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:7px;border-radius:50%;background:var(--surface2);color:var(--text);font-size:14px}
