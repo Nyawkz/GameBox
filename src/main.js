@@ -4,7 +4,7 @@ import { searchPlayers, getFriendRequests, getFriends, getProfiles, sendFriendRe
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { user: null, profile: null, authMode: 'signup', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
+const state = { user: null, profile: null, pendingFriendCount: 0, authMode: 'signup', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
 const overlay = $('#auth-overlay');
 const authForm = $('#auth-form');
 const authMessage = $('#auth-message');
@@ -129,7 +129,14 @@ async function inviteFriends() {
 }
 $('#add-friend').addEventListener('click', () => state.user ? showView('friends') : openAuth('login'));
 $('#profile-chip').addEventListener('click', () => showView('profile'));
-$('#notifications').addEventListener('click', () => toast('Пока новых уведомлений нет.'));
+$('#notifications').addEventListener('click', () => state.pendingFriendCount ? showView('friends') : toast('Пока новых уведомлений нет.'));
+function renderNotificationCount() {
+  const count = $('#notification-count');
+  const dot = $('#notification-dot');
+  count.textContent = state.pendingFriendCount > 9 ? '9+' : String(state.pendingFriendCount);
+  count.hidden = state.pendingFriendCount === 0;
+  dot.hidden = state.pendingFriendCount > 0;
+}
 let deferredInstallPrompt = null;
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
@@ -343,16 +350,20 @@ async function loadHomeFriends(force = false) {
   if (!state.user) {
     homeFriendsCache = [];
     homeFriendsLoadedFor = null;
+    state.pendingFriendCount = 0;
+    renderNotificationCount();
     renderHomeFriends();
     return;
   }
   const userId = state.user.id;
   if (!force && homeFriendsLoadedFor === userId) { renderHomeFriends(); return; }
   try {
-    const friends = await getFriends(userId);
+    const [friends,requests] = await Promise.all([getFriends(userId),getFriendRequests(userId)]);
     if (state.user?.id !== userId) return;
     homeFriendsCache = friends;
     homeFriendsLoadedFor = userId;
+    state.pendingFriendCount = requests.incoming.length;
+    renderNotificationCount();
     renderHomeFriends();
   } catch (error) {
     console.warn('GameBox friends preview:', error);
@@ -378,6 +389,8 @@ async function loadFriendsPage() {
   try {
     const [friends, requests] = await Promise.all([getFriends(userId), getFriendRequests(userId)]);
     if (state.user?.id !== userId) return;
+    state.pendingFriendCount = requests.incoming.length;
+    renderNotificationCount();
     const incomingProfiles = await getProfiles(requests.incoming.map(item => item.requester_id));
     const outgoingProfiles = await getProfiles(requests.outgoing.map(item => item.addressee_id));
     const incomingMap = new Map(incomingProfiles.map(item => [item.user_id,item]));
