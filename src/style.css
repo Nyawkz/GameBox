@@ -161,3 +161,6 @@
 
 #view-home .profile-strip{display:none}
 @media(max-width:620px){.friends-section{margin-top:0}}
+
+.game-art-five{background:radial-gradient(circle at 50% 40%,#8bc5ff,#3863a5 42%,#1d2b4d 82%)}
+.game-art-six{background:radial-gradient(circle at 50% 40%,#e6c28a,#95633e 42%,#3b2c2a 82%)}
