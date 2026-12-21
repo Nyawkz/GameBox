@@ -164,3 +164,6 @@
 
 .game-art-five{background:radial-gradient(circle at 50% 40%,#8bc5ff,#3863a5 42%,#1d2b4d 82%)}
 .game-art-six{background:radial-gradient(circle at 50% 40%,#e6c28a,#95633e 42%,#3b2c2a 82%)}
+
+.resend-otp{display:block;margin:9px 0 0;padding:5px 0;border:0;background:transparent;color:var(--accent2);font-size:10px;font-weight:700;cursor:pointer}
+.resend-otp:disabled{opacity:.55;cursor:wait}
