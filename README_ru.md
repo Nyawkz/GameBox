@@ -28,7 +28,7 @@ GameBox находится на раннем этапе разработки. С
 
 ## Технологии
 
-HTML, CSS, JavaScript (ES modules), Neon Auth, GitHub Pages, GitHub Actions и PWA.
+HTML, CSS, JavaScript (ES modules), Neon Auth, Neon Data API, GitHub Pages, GitHub Actions и PWA.
 
 ## Локальный запуск
 
