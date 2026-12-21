@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gamebox-shell-v2';
+const CACHE_NAME = 'gamebox-shell-v3';
 const SCOPE_URL = new URL('./', self.registration.scope);
 const SHELL = [
   new URL('./', SCOPE_URL).href,
@@ -10,14 +10,17 @@ const SHELL = [
   new URL('./src/auth.js', SCOPE_URL).href,
   new URL('./src/config.js', SCOPE_URL).href
 ];
-self.addEventListener('install', (event) => event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())));
-self.addEventListener('activate', (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', (event) => {
+self.addEventListener('install', event => event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('gamebox-shell-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cached = await caches.match(request);
-    if (cached) return cached;
+    if (cached) {
+      fetch(request).then(response => { if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response)); }).catch(() => {});
+      return cached;
+    }
     try {
       const response = await fetch(request);
       if (response.ok) (await caches.open(CACHE_NAME)).put(request, response.clone());
