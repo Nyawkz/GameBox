@@ -22,7 +22,7 @@ GameBox est encore en développement. Le dépôt contient actuellement une inter
 
 ## Fonctionnalités non disponibles
 
-Les cartes du catalogue sont des concepts de démonstration et non des jeux publiés. Les relations entre amis, la présence en ligne, les succès et la synchronisation du profil entre appareils ne sont pas encore implémentés. Le pseudonyme et l'avatar d'un utilisateur connecté sont enregistrés dans la Neon Data API et restent disponibles sur ses autres appareils. Les paramètres invités et la bibliothèque des favoris restent enregistrés localement dans le navigateur.
+Les cartes du catalogue sont des concepts de démonstration et non des jeux publiés. Les relations entre amis, la présence en ligne et les succès ne sont pas encore implémentés. Le pseudonyme et l'avatar d'un utilisateur connecté sont enregistrés dans la Neon Data API et restent disponibles sur ses autres appareils. Les paramètres invités et la bibliothèque des favoris restent enregistrés localement dans le navigateur.
 
 La connexion GitHub n'est pas configurée. Pour une utilisation en production, il est recommandé de configurer vos propres identifiants OAuth Google.
 
