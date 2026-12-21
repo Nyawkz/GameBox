@@ -114,18 +114,6 @@ $('#strip-action').addEventListener('click', () => state.user ? showView('profil
 $('#profile-auth-action').addEventListener('click', () => state.user ? handleSignOut() : openAuth('login'));
 $('#settings-auth-action').addEventListener('click', () => state.user ? handleSignOut() : openAuth('login'));
 $('#friends-login').addEventListener('click', () => openAuth('login'));
-async function inviteFriends() {
-  const invite = {title:'GameBox',text:'Присоединяйся ко мне в GameBox — открытой игровой платформе.',url:window.location.href};
-  try {
-    if (navigator.share) await navigator.share(invite);
-    else if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(invite.url);
-      toast('Ссылка на GameBox скопирована.');
-    } else toast('Скопируй ссылку на GameBox из адресной строки.');
-  } catch (error) {
-    if (error?.name !== 'AbortError') toast('Не удалось открыть меню отправки.');
-  }
-}
 $('#add-friend').addEventListener('click', () => state.user ? showView('friends') : openAuth('login'));
 $('#profile-chip').addEventListener('click', () => showView('profile'));
 $('#notifications').addEventListener('click', () => state.pendingFriendCount ? showView('friends') : toast('Пока новых уведомлений нет.'));
