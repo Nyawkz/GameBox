@@ -13,7 +13,7 @@ GameBox is in early development. The repository currently contains a responsive 
 - Google sign-in powered by Neon Auth (using Neon shared OAuth credentials).
 - Persistent session restoration.
 - Home page with a player profile, friends area, featured banner, and game cards.
-- Local nickname and avatar editing.
+- Nickname and avatar editing with account sync; guest settings remain local.
 - Searchable game catalog with category filters.
 - Local favorites library.
 - Light and dark themes with system preference support.
