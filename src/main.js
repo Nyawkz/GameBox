@@ -1,4 +1,4 @@
-import { isConfigured, signUp, signIn, verifyEmail, signInWithGoogle, getCurrentUser, signOut } from './auth.js';
+import { isConfigured, signUp, signIn, verifyEmail, resendVerificationEmail, signInWithGoogle, getCurrentUser, signOut } from './auth.js';
 import { fetchProfile, persistProfile } from './profile.js';
 import { searchPlayers, getFriendRequests, getFriends, getProfiles, sendFriendRequest, answerFriendRequest, removeFriend } from './friends.js';
 
