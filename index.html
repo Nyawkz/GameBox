@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f4f2"><meta name="description" content="GameBox — открытая игровая платформа.">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./assets/icon.svg"><title>GameBox</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main class="page-shell">
+  <div class="topline"><a class="wordmark" href="./">GameBox</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему"><svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="moon-icon" viewBox="0 0 24 24"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z"/></svg></button></div>
+  <section class="intro"><p class="eyebrow">PLAY · CREATE · SHARE</p><h1>Твоя игровая<br class="mobile-break"> территория.</h1><p class="intro-copy">Одна платформа для игр, экспериментов и собственных миров. Начни с аккаунта — остальное впереди.</p></section>
+  <section class="auth-layout" aria-label="Аккаунт GameBox">
+    <div class="auth-card">
+      <div class="auth-heading">
+        <div class="mode-switch" role="tablist" aria-label="Действие с аккаунтом"><button class="mode-tab is-active" id="tab-signup" type="button" role="tab" aria-selected="true">Регистрация</button><button class="mode-tab" id="tab-login" type="button" role="tab" aria-selected="false">Войти</button></div>
+        <h2 id="form-title">Создать аккаунт</h2><p id="form-subtitle">Пара минут — и ты в GameBox.</p>
+      </div>
+      <form id="auth-form" novalidate>
+        <label class="field-label" for="email">Электронная почта</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        <div class="password-label-row"><label class="field-label" for="password">Пароль</label><span class="field-hint">Минимум 6 символов</span></div>
+        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="••••••••" minlength="6" required>
+        <button class="primary-button" id="submit-button" type="submit"><span id="submit-label">Создать аккаунт</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <p class="notice" id="form-notice" role="status" aria-live="polite"></p>
+      </form>
+      <div class="separator"><span>или</span></div>
+      <div class="oauth-list">
+        <button class="oauth-button" type="button" disabled><b class="google-g">G</b><span>Google</span><small>В разработке</small></button>
+        <button class="oauth-button" type="button" disabled><b class="github-mark">⌘</b><span>GitHub</span><small>В разработке</small></button>
+      </div>
+      <p class="legal-note">Продолжая, ты соглашаешься с будущими <a href="#terms">условиями использования</a> и <a href="#privacy">политикой конфиденциальности</a>.</p>
+    </div>
+    <aside class="side-note"><div class="side-mark"><span></span><span></span><span></span><span></span></div><p class="side-kicker">GAMEBOX ACCOUNT</p><h3>Игры — это только начало.</h3><p>Сохраняй прогресс, находи новые проекты и создавай собственные игровые пространства.</p><div class="side-foot"><span class="status-dot"></span>Платформа развивается</div></aside>
+  </section>
+  <footer class="page-footer"><span>© 2026 GameBox</span><span>An open gaming platform</span></footer>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body></html>
