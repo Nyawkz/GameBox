@@ -1,44 +1,106 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f4f2"><meta name="description" content="GameBox — открытая игровая платформа.">
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./assets/icon.svg"><title>GameBox</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111114">
+<meta name="description" content="GameBox — открытая игровая платформа. Находи игры, собирай друзей и создавай собственные миры.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>GameBox — Играй по-своему</title>
 <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-<main class="page-shell">
-  <div class="topline"><a class="wordmark" href="./">GameBox</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему"><svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="moon-icon" viewBox="0 0 24 24"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z"/></svg></button></div>
-  <section class="intro"><p class="eyebrow">PLAY · CREATE · SHARE</p><h1>Твоя игровая<br class="mobile-break"> территория.</h1><p class="intro-copy">Одна платформа для игр, экспериментов и собственных миров. Начни с аккаунта — остальное впереди.</p></section>
-  <section class="auth-layout" aria-label="Аккаунт GameBox">
-    <div class="auth-card">
-      <div class="auth-heading">
-        <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Действие с аккаунтом"><button class="mode-tab is-active" id="tab-signup" type="button" role="tab" aria-selected="true">Регистрация</button><button class="mode-tab" id="tab-login" type="button" role="tab" aria-selected="false">Войти</button></div>
-        <h2 id="form-title">Создать аккаунт</h2><p id="form-subtitle">Пара минут — и ты в GameBox.</p>
-      </div>
-      <form id="auth-form" novalidate>
-        <label class="field-label" for="email">Электронная почта</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
-        <div id="password-fields">
-          <div class="password-label-row"><label class="field-label" for="password">Пароль</label><span class="field-hint">Минимум 8 символов</span></div>
-          <input id="password" name="password" type="password" autocomplete="new-password" placeholder="••••••••" minlength="8" required>
-        </div>
-        <div id="verification-fields" hidden>
-          <label class="field-label" for="verification-code">Код из письма</label>
-          <input id="verification-code" name="verification-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" minlength="6" maxlength="6" disabled required>
-        </div>
-        <button class="primary-button" id="submit-button" type="submit"><span id="submit-label">Создать аккаунт</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-        <p class="notice" id="form-notice" role="status" aria-live="polite"></p>
-      </form>
-      <div class="separator"><span>или</span></div>
-      <div class="oauth-list">
-        <button class="oauth-button" type="button" disabled><b class="google-g">G</b><span>Google</span><small>В разработке</small></button>
-        <button class="oauth-button" type="button" disabled><b class="github-mark">⌘</b><span>GitHub</span><small>В разработке</small></button>
-      </div>
-      <p class="legal-note">Продолжая, ты соглашаешься с будущими <a href="#terms">условиями использования</a> и <a href="#privacy">политикой конфиденциальности</a>.</p>
+<div class="app">
+  <header class="topbar">
+    <button class="menu-button icon-button" id="mobile-menu" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a class="brand" href="./" aria-label="GameBox — главная"><span class="brand-mark">G</span><span>GameBox</span></a>
+    <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="global-search" type="search" placeholder="Поиск игр и игроков" autocomplete="off"></label>
+    <div class="top-actions">
+      <button class="icon-button" id="theme-toggle" aria-label="Переключить тему"><svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+      <button class="icon-button notification-button" id="notifications" aria-label="Уведомления"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><i></i></button>
+      <button class="login-button" id="open-auth">Войти</button>
+      <button class="profile-chip" id="profile-chip" hidden><span class="avatar avatar-small" id="top-avatar">?</span><span id="top-name">Игрок</span></button>
     </div>
-    <aside class="side-note"><div class="side-mark"><span></span><span></span><span></span><span></span></div><p class="side-kicker">GAMEBOX ACCOUNT</p><h3>Игры — это только начало.</h3><p>Сохраняй прогресс, находи новые проекты и создавай собственные игровые пространства.</p><div class="side-foot"><span class="status-dot"></span>Платформа развивается</div></aside>
+  </header>
+
+  <aside class="right-rail" id="right-rail" aria-label="Основная навигация">
+    <button class="rail-link active" data-view="home" aria-label="Главная"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></button>
+    <button class="rail-link" data-view="discover" aria-label="Каталог"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><span>Каталог</span></button>
+    <button class="rail-link" data-view="library" aria-label="Библиотека"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 6h13M8 3v17"/></svg><span>Библиотека</span></button>
+    <button class="rail-link" data-view="friends" aria-label="Друзья"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7-7.5a4 4 0 0 1 0 7.5m2 4a4 4 0 0 1 4 4v2"/></svg><span>Друзья</span></button>
+    <button class="rail-link" data-view="profile" aria-label="Профиль"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Профиль</span></button>
+    <div class="rail-spacer"></div>
+    <button class="rail-link" data-view="settings" aria-label="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7z"/></svg><span>Настройки</span></button>
+  </aside>
+
+  <main class="main-content" id="main-content">
+    <section class="view active" id="view-home">
+      <div class="welcome-row">
+        <div><p class="eyebrow">ТВОЁ ИГРОВОЕ ПРОСТРАНСТВО</p><h1>Главная</h1><p class="muted" id="welcome-copy">Открывай новые миры. Находи игры по настроению.</p></div>
+        <button class="avatar-profile" id="hero-profile" aria-label="Открыть профиль"><span class="avatar" id="hero-avatar">?</span></button>
+      </div>
+      <section class="profile-strip">
+        <div class="profile-identity"><span class="avatar avatar-large" id="strip-avatar">?</span><div><strong id="strip-name">Гость GameBox</strong><small id="strip-status">Войди, чтобы сохранять прогресс</small></div></div>
+        <button class="subtle-button" id="strip-action">Войти в аккаунт <span>→</span></button>
+      </section>
+      <section class="friends-section">
+        <div class="section-heading"><div><h2>Друзья</h2><p>Те, с кем можно играть вместе</p></div><button class="text-button" data-go="friends">Все друзья <span>→</span></button></div>
+        <div class="friends-row" id="friends-row"><div class="friend-add"><button id="add-friend" aria-label="Добавить друга"><span>＋</span></button><small>Добавить</small></div><div class="friends-empty">Твоя игровая компания появится здесь.</div></div>
+      </section>
+      <section class="featured-section">
+        <div class="section-heading"><div><h2>Рекомендуем тебе</h2><p>Подборка миров, которые стоит открыть</p></div><button class="text-button" data-go="discover">Каталог <span>→</span></button></div>
+        <article class="feature-card">
+          <div class="feature-art art-neon"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="feature-cube"></div><span class="art-label">GAMEBOX ORIGINALS</span><span class="art-word">Beyond<br>the screen.</span><span class="art-tag">СОВЕТУЕМ</span></div>
+          <div class="feature-info"><div><span class="pill">Подборка недели</span><h3>Миры без границ</h3><p>Исследуй игровые идеи и находи свой следующий любимый проект.</p></div><button class="round-arrow" data-go="discover" aria-label="Открыть каталог">↗</button></div>
+        </article>
+      </section>
+      <section class="games-section">
+        <div class="section-heading"><div><h2>Игры и миры</h2><p>Новые проекты будут появляться здесь</p></div><button class="text-button" data-go="discover">Смотреть все <span>→</span></button></div>
+        <div class="game-grid" id="game-grid">
+          <article class="game-card"><div class="game-art game-art-one"><span class="game-symbol">✦</span><span class="game-label">ARCADE</span></div><div class="game-meta"><div><strong>Arcade District</strong><small>Аркады · Скоро</small></div><span class="game-status">SOON</span></div></article>
+          <article class="game-card"><div class="game-art game-art-two"><span class="game-symbol">◈</span><span class="game-label">ADVENTURE</span></div><div class="game-meta"><div><strong>Unknown Worlds</strong><small>Приключения · Скоро</small></div><span class="game-status">SOON</span></div></article>
+          <article class="game-card"><div class="game-art game-art-three"><span class="game-symbol">⌁</span><span class="game-label">SANDBOX</span></div><div class="game-meta"><div><strong>Open Playground</strong><small>Песочница · Скоро</small></div><span class="game-status">SOON</span></div></article>
+          <article class="game-card"><div class="game-art game-art-four"><span class="game-symbol">⬡</span><span class="game-label">PUZZLE</span></div><div class="game-meta"><div><strong>Mindshift</strong><small>Головоломки · Скоро</small></div><span class="game-status">SOON</span></div></article>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-discover"><div class="page-heading"><p class="eyebrow">ИССЛЕДУЙ</p><h1>Каталог игр</h1><p class="muted">Все доступные миры GameBox в одном месте.</p></div><div class="filter-row"><button class="filter-chip selected">Все</button><button class="filter-chip">Аркады</button><button class="filter-chip">Приключения</button><button class="filter-chip">Песочницы</button><button class="filter-chip">Головоломки</button></div><div class="game-grid catalog-grid" id="catalog-grid"></div><div class="empty-note">Каталог будет пополняться по мере публикации игр на платформе.</div></section>
+
+    <section class="view" id="view-library"><div class="page-heading"><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h1>Библиотека</h1><p class="muted">Сохранённые и недавно запущенные игры.</p></div><div class="empty-panel"><span class="empty-icon">▤</span><h2>Пока здесь пусто</h2><p>Добавляй игры в библиотеку, чтобы быстро возвращаться к ним.</p><button class="primary-small" data-go="discover">Найти игры</button></div></section>
+
+    <section class="view" id="view-friends"><div class="page-heading"><p class="eyebrow">ИГРАЙ ВМЕСТЕ</p><h1>Друзья</h1><p class="muted">Добавляй игроков и собирай свою компанию.</p></div><div class="empty-panel"><span class="empty-icon">♧</span><h2>Твоя команда начинается здесь</h2><p>Система друзей появится в следующем этапе разработки GameBox.</p><button class="primary-small" id="friends-login">Войти в аккаунт</button></div></section>
+
+    <section class="view" id="view-profile"><div class="page-heading"><p class="eyebrow">ТВОЙ АККАУНТ</p><h1>Профиль</h1></div><div class="account-panel"><span class="avatar avatar-xl" id="profile-avatar">?</span><div class="account-details"><h2 id="profile-name">Гость GameBox</h2><p id="profile-email">Войди, чтобы открыть профиль</p><span class="account-badge">GAMEBOX PLAYER</span></div><button class="subtle-button" id="profile-auth-action">Войти</button></div><div class="settings-card"><h3>Игровой профиль</h3><p>Настройка никнейма, аватара и публичной страницы появится здесь.</p></div></section>
+
+    <section class="view" id="view-settings"><div class="page-heading"><p class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</p><h1>Настройки</h1><p class="muted">Настрой GameBox под себя.</p></div><div class="settings-card setting-row"><div><h3>Внешний вид</h3><p>Автоматически, светлая или тёмная тема.</p></div><select id="theme-select"><option value="system">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div><div class="settings-card setting-row"><div><h3>Аккаунт</h3><p id="settings-account">Ты используешь GameBox как гость.</p></div><button class="subtle-button" id="settings-auth-action">Войти</button></div><div class="settings-card"><h3>О GameBox</h3><p>Открытая игровая платформа от Sonara. Сейчас находится на раннем этапе разработки.</p><small>GameBox · 0.2.0</small></div></section>
+  </main>
+</div>
+
+<div class="auth-overlay" id="auth-overlay" hidden>
+  <div class="auth-backdrop" data-close-auth></div>
+  <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <button class="dialog-close" data-close-auth aria-label="Закрыть">×</button>
+    <div class="auth-brand"><span class="brand-mark">G</span><span>GameBox</span></div>
+    <div class="auth-tabs"><button class="auth-tab active" data-auth-mode="signup">Регистрация</button><button class="auth-tab" data-auth-mode="login">Войти</button></div>
+    <h2 id="auth-title">Создать аккаунт</h2><p class="auth-description" id="auth-description">Один аккаунт для твоих игровых миров.</p>
+    <form id="auth-form">
+      <label for="auth-email">Электронная почта</label><input id="auth-email" type="email" placeholder="name@example.com" autocomplete="email" required>
+      <div id="auth-password-wrap"><label for="auth-password">Пароль</label><input id="auth-password" type="password" placeholder="Не менее 8 символов" minlength="8" autocomplete="new-password" required></div>
+      <div id="auth-otp-wrap" hidden><label for="auth-otp">Код из письма</label><input id="auth-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" disabled></div>
+      <button class="auth-submit" id="auth-submit" type="submit">Создать аккаунт <span>→</span></button>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+    </form>
+    <div class="auth-divider"><span>или</span></div>
+    <button class="google-button" id="google-signin"><span class="google-logo">G</span> Продолжить с Google</button>
+    <p class="auth-footnote">Продолжая, ты соглашаешься с правилами использования GameBox.</p>
   </section>
-  <footer class="page-footer"><span>© 2026 GameBox</span><span>An open gaming platform</span></footer>
-</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
 <script type="module" src="./src/main.js"></script>
-</body></html>
+</body>
+</html>
