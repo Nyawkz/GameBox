@@ -318,7 +318,7 @@ $('#profile-avatar-file').addEventListener('change', event => {
   };
   reader.readAsDataURL(file);
 });
-$('#save-profile').addEventListener('click', () => {
+$('#save-profile').addEventListener('click', async () => {
   const nickname = $('#profile-nickname').value.trim();
   if (nickname.length < 2) {
     $('#profile-edit-message').textContent = 'Никнейм должен содержать минимум 2 символа.';
