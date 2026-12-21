@@ -66,6 +66,13 @@ export async function answerFriendRequest(userId, requestId, status) {
   if (status === 'declined') {
     const removed = await client.from('gamebox_friend_requests').delete().eq('id',requestId);
     if (removed.error) throw removed.error;
+  } else {
+    const accepted = data[0];
+    const reverse = await client.from('gamebox_friend_requests').delete()
+      .eq('requester_id',accepted.addressee_id)
+      .eq('addressee_id',accepted.requester_id)
+      .eq('status','pending');
+    if (reverse.error) throw reverse.error;
   }
   return data[0];
 }
