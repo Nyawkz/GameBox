@@ -28,7 +28,7 @@ GitHub 登录尚未配置。正式上线前，建议配置自己的 Google OAuth
 
 ## 技术栈
 
-HTML、CSS、JavaScript（ES 模块）、Neon Auth、GitHub Pages、GitHub Actions 和 PWA。
+HTML、CSS、JavaScript（ES 模块）、Neon Auth、Neon Data API、GitHub Pages、GitHub Actions 和 PWA。
 
 ## 本地运行
 
