@@ -41,7 +41,7 @@ export async function getCurrentUser() {
   if (!session?.access_token) return null;
   if (Number(session.expires_at || 0) < Date.now() / 1000 + 60 && session.refresh_token) {
     try {
-      session = withExpiry(await request('/token?grant_type=refresh_token', { method: 'POST, body: { refresh_token: session.refresh_token } }));
+      session = withExpiry(await request('/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh_token } }));
       saveSession(session);
     } catch { saveSession(null); return null; }
   }
