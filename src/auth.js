@@ -12,35 +12,46 @@ function getAuthClient() {
 
 export const isConfigured = () => Boolean(NEON_AUTH_URL);
 
-export async function signUp(email, password) {
+export async function signUp(email, password, name) {
   const auth = await getAuthClient();
-  const { data } = await auth.signUp.email({
-    email,
-    password,
-    name: email.split('@')[0] || 'GameBox Player'
-  });
+  const { data, error } = await auth.signUp.email({ email, password, name });
+  if (error) throw error;
   return data;
 }
 
 export async function verifyEmail(email, otp) {
   const auth = await getAuthClient();
-  const { data } = await auth.emailOtp.verifyEmail({ email, otp });
+  const { data, error } = await auth.emailOtp.verifyEmail({ email, otp });
+  if (error) throw error;
   return data;
 }
 
 export async function signIn(email, password) {
   const auth = await getAuthClient();
-  const { data } = await auth.signIn.email({ email, password });
+  const { data, error } = await auth.signIn.email({ email, password });
+  if (error) throw error;
+  return data;
+}
+
+export async function signInWithGoogle() {
+  const auth = await getAuthClient();
+  const { data, error } = await auth.signIn.social({
+    provider: 'google',
+    callbackURL: window.location.origin + window.location.pathname
+  });
+  if (error) throw error;
   return data;
 }
 
 export async function getCurrentUser() {
   const auth = await getAuthClient();
-  const { data } = await auth.getSession();
+  const { data, error } = await auth.getSession();
+  if (error) throw error;
   return data?.user || data?.session?.user || null;
 }
 
 export async function signOut() {
   const auth = await getAuthClient();
-  await auth.signOut();
+  const { error } = await auth.signOut();
+  if (error) throw error;
 }
