@@ -1,13 +1,7 @@
-import { NEON_AUTH_URL, NEON_DATA_API_URL } from './config.js';
+import { getNeonClient } from './auth.js';
 
-let clientPromise;
 async function getDataClient() {
-  if (!clientPromise) {
-    clientPromise = import('https://esm.sh/@neon/neon-js@0.10.3?bundle').then(({ createClient }) =>
-      createClient({ auth: { url: NEON_AUTH_URL }, dataApi: { url: NEON_DATA_API_URL } })
-    );
-  }
-  return clientPromise;
+  return getNeonClient();
 }
 
 export async function fetchProfile() {
