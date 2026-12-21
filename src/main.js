@@ -1,8 +1,9 @@
 import { isConfigured, signUp, signIn, verifyEmail, signInWithGoogle, getCurrentUser, signOut } from './auth.js';
+import { fetchProfile, persistProfile } from './profile.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { user: null, authMode: 'signup', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
+const state = { user: null, profile: null, authMode: 'signup', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
 const overlay = $('#auth-overlay');
 const authForm = $('#auth-form');
 const authMessage = $('#auth-message');
@@ -15,10 +16,34 @@ function initials(user) {
   const name = profilePrefs().nickname || user?.name || user?.email?.split('@')[0] || '?';
   return name.trim().split(/[\s._-]+/).slice(0, 2).map(part => part[0]?.toUpperCase() || '').join('') || '?';
 }
-function profilePrefs() {
-  const key = state.user?.id || state.user?.email || 'guest';
-  try { return JSON.parse(localStorage.getItem(`gamebox.profile.${key}`) || '{}'); }
+function profileStorageKey(user = state.user) {
+  return `gamebox.profile.${user?.id || user?.email || 'guest'}`;
+}
+function readLocalProfile(user = state.user) {
+  try { return JSON.parse(localStorage.getItem(profileStorageKey(user)) || '{}'); }
   catch { return {}; }
+}
+function profilePrefs() {
+  return state.user ? (state.profile || readLocalProfile()) : readLocalProfile(null);
+}
+async function hydrateProfile() {
+  if (!state.user) { state.profile = null; return; }
+  const cached = readLocalProfile();
+  state.profile = cached;
+  renderUser();
+  try {
+    const remote = await fetchProfile();
+    if (remote) {
+      state.profile = { nickname: remote.nickname, avatar: remote.avatar_data || '' };
+    } else if (cached.nickname || cached.avatar) {
+      const saved = await persistProfile(state.user.id, cached);
+      state.profile = { nickname: saved.nickname, avatar: saved.avatar_data || '' };
+    }
+    localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile || {}));
+  } catch (error) {
+    console.warn('GameBox profile sync:', error);
+  }
+  renderUser();
 }
 function displayName(user) {
   const saved = profilePrefs();
@@ -167,6 +192,7 @@ authForm.addEventListener('submit', async event => {
     if (state.verifying) {
       await verifyEmail(authEmail.value.trim(), authOtp.value.trim());
       state.user = await getCurrentUser();
+      await hydrateProfile();
       closeAuth();
       renderUser();
       toast(state.user ? 'Почта подтверждена. Добро пожаловать!' : 'Почта подтверждена. Теперь войди.');
@@ -182,6 +208,7 @@ authForm.addEventListener('submit', async event => {
     const result = await signIn(authEmail.value.trim(), authPassword.value);
     state.user = result?.user || await getCurrentUser();
     if (!state.user) throw new Error('Не удалось получить сессию. Попробуй ещё раз.');
+    await hydrateProfile();
     closeAuth();
     renderUser();
     toast('Ты вошёл в GameBox.');
@@ -210,6 +237,7 @@ async function handleSignOut() {
   try {
     await signOut();
     state.user = null;
+    state.profile = null;
     renderUser();
     showView('home');
     toast('Ты вышел из аккаунта.');
@@ -296,23 +324,48 @@ $('#save-profile').addEventListener('click', () => {
     $('#profile-edit-message').textContent = 'Никнейм должен содержать минимум 2 символа.';
     return;
   }
-  const key = state.user?.id || state.user?.email || 'guest';
+  const button = $('#save-profile');
+  button.disabled = true;
+  button.textContent = 'Сохраняем…';
+  const nextProfile = {nickname, avatar:pendingAvatar};
   try {
-    localStorage.setItem(`gamebox.profile.${key}`, JSON.stringify({nickname, avatar:pendingAvatar}));
+    if (state.user) {
+      const saved = await persistProfile(state.user.id, nextProfile);
+      state.profile = {nickname:saved.nickname, avatar:saved.avatar_data || ''};
+      localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
+    } else {
+      state.profile = null;
+      localStorage.setItem(profileStorageKey(null), JSON.stringify(nextProfile));
+    }
     renderUser();
     closeProfileEditor();
-    toast('Профиль обновлён на этом устройстве.');
-  } catch {
-    $('#profile-edit-message').textContent = 'Не хватило места в хранилище браузера. Выбери изображение поменьше.';
+    toast(state.user ? 'Профиль сохранён в аккаунте.' : 'Профиль сохранён на этом устройстве.');
+  } catch (error) {
+    $('#profile-edit-message').textContent = error?.message || 'Не удалось сохранить профиль. Проверь подключение и попробуй снова.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Сохранить';
   }
 });
-$('#reset-profile').addEventListener('click', () => {
-  const key = state.user?.id || state.user?.email || 'guest';
-  localStorage.removeItem(`gamebox.profile.${key}`);
+$('#reset-profile').addEventListener('click', async () => {
   pendingAvatar = '';
+  if (state.user) {
+    try {
+      const nickname = state.user.name || state.user.email?.split('@')[0] || 'Игрок';
+      const saved = await persistProfile(state.user.id, {nickname, avatar:''});
+      state.profile = {nickname:saved.nickname, avatar:''};
+      localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
+    } catch (error) {
+      $('#profile-edit-message').textContent = error?.message || 'Не удалось сбросить профиль.';
+      return;
+    }
+  } else {
+    localStorage.removeItem(profileStorageKey(null));
+    state.profile = null;
+  }
   renderUser();
   closeProfileEditor();
-  toast('Локальные настройки профиля сброшены.');
+  toast('Настройки профиля сброшены.');
 });
 
 
@@ -389,5 +442,5 @@ $('#global-search').addEventListener('input', () => {
 });
 renderHomeGames(); renderCatalog(); renderLibrary();
 
-getCurrentUser().then(user => { state.user = user; renderUser(); }).catch(error => console.warn('GameBox session check:', error));
+getCurrentUser().then(async user => { state.user = user; await hydrateProfile(); renderUser(); }).catch(error => console.warn('GameBox session check:', error));
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
