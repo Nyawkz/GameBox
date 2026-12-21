@@ -1,23 +1,34 @@
 # GameBox
 
-**GameBox** es una plataforma de juegos abierta para ejecutar, crear y compartir juegos de navegador.
+**GameBox** es una plataforma de juegos abierta de Sonara para descubrir, iniciar y compartir juegos de navegador.
 
-## Estado actual
+## Estado del proyecto
 
-El proyecto se encuentra en una fase inicial de desarrollo. El repositorio incluye actualmente una página de inicio adaptable con registro e inicio de sesión mediante correo electrónico y contraseña a través de Supabase Auth. El acceso con Google y GitHub aparece como en desarrollo y todavía no está activo.
+GameBox está en una fase inicial de desarrollo. El repositorio incluye una interfaz adaptable con autenticación, un catálogo de conceptos de demostración y ajustes básicos del jugador.
 
-## Funciones iniciales
+## Funciones disponibles
 
-- Registro e inicio de sesión con correo electrónico y contraseña.
-- Sesión de usuario persistente y renovación del token.
-- Temas claro y oscuro: el tema inicial sigue la preferencia del dispositivo y se recuerda la selección manual.
-- Diseño adaptable a móviles y ordenadores.
-- Compatibilidad PWA básica y caché sin conexión de la estructura de la aplicación.
-- Publicación en GitHub Pages mediante GitHub Actions.
+- Registro con correo electrónico y contraseña, con verificación mediante código de un solo uso.
+- Inicio de sesión con correo y contraseña.
+- Inicio de sesión con Google mediante Neon Auth (credenciales OAuth compartidas de Neon).
+- Restauración de sesiones.
+- Página principal con perfil, sección de amigos, banner destacado y tarjetas de juegos.
+- Edición local del apodo y del avatar.
+- Catálogo con búsqueda y filtros por categoría.
+- Biblioteca local de juegos favoritos.
+- Temas claro y oscuro, con opción de seguir el sistema.
+- Instalación como PWA y caché sin conexión básica.
+- Interfaz adaptable con navegación vertical a la derecha.
+
+## Funciones aún no disponibles
+
+Las tarjetas del catálogo son conceptos de demostración, no juegos publicados. Las relaciones de amistad, el estado en línea, los logros y la sincronización del perfil entre dispositivos todavía no están implementados. El apodo, el avatar y la biblioteca se guardan actualmente en el navegador del dispositivo.
+
+El inicio de sesión con GitHub aún no está configurado. Para producción, se recomienda configurar credenciales OAuth propias de Google.
 
 ## Tecnologías
 
-HTML, CSS, JavaScript (módulos ES), API REST de Supabase Auth, GitHub Pages y GitHub Actions.
+HTML, CSS, JavaScript (módulos ES), Neon Auth, GitHub Pages, GitHub Actions y PWA.
 
 ## Ejecución local
 
@@ -29,22 +40,29 @@ npm run check
 npm run build
 ```
 
-El sitio estático se genera en `dist/`.
+La versión estática se genera en `dist/`.
 
-## Configuración de Supabase
+## Autenticación
 
-1. Crea un proyecto de Supabase para GameBox.
-2. Copia el Project URL y la clave pública publishable key (o una clave anon compatible).
-3. Configura `SUPABASE_URL` y `SUPABASE_ANON_KEY` en `src/config.js`.
-4. Activa el proveedor Email en Authentication y configura las URL de redirección adecuadas para GitHub Pages.
-5. Nunca incluyas una clave `service_role` ni una clave secreta en el código del cliente. La clave pública está diseñada para usarse en el navegador; el acceso a los datos también debe protegerse mediante políticas RLS.
+GameBox utiliza Neon Auth. Su endpoint público está configurado en `src/config.js`. Nunca incluyas contraseñas de bases de datos, claves privadas ni secretos del servidor en el código del navegador.
 
-El registro y el inicio de sesión permanecen desactivados mientras `src/config.js` contenga valores de ejemplo.
+La configuración de autenticación y los orígenes de redirección permitidos se administran en Neon Console. Localhost está permitido para desarrollo.
 
-## Publicación en GitHub Pages
+## Publicación
 
-Abre **Settings → Pages** en el repositorio y selecciona **GitHub Actions** como origen de publicación. El workflow `.github/workflows/deploy.yml` compila el sitio y publica `dist/` con cada push a `main`.
+En **Settings → Pages**, selecciona **GitHub Actions** como fuente de publicación. El workflow `.github/workflows/deploy.yml` compila el sitio y publica `dist/` después de cada push a `main`.
 
-Tras una publicación correcta: https://nyawkz.github.io/GameBox/
+Sitio web: https://nyawkz.github.io/GameBox/
 
-Consulta el [README.md](README.md) de la raíz para acceder a todas las traducciones.
+## Estructura
+
+- `index.html` — interfaz de la plataforma.
+- `src/main.js` — lógica de la interfaz.
+- `src/auth.js` — integración con Neon Auth.
+- `src/config.js` — configuración pública de autenticación.
+- `src/style.css` — estilos.
+- `manifest.json` y `sw.js` — PWA y caché sin conexión.
+- `scripts/build.mjs` — script de compilación.
+- `.github/workflows/deploy.yml` — publicación.
+
+Consulta el [README.md](README.md) principal para ver todas las traducciones.
