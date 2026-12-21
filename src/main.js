@@ -129,6 +129,8 @@ function setAuthMode(mode) {
   $('#auth-otp-wrap').hidden = true;
   authPassword.disabled = false;
   authOtp.disabled = true;
+  authOtp.required = false;
+  authOtp.value = '';
   authEmail.readOnly = false;
   authPassword.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
   authSubmit.innerHTML = mode === 'signup' ? 'Создать аккаунт <span>→</span>' : 'Войти в GameBox <span>→</span>';
@@ -144,6 +146,7 @@ function setVerificationMode() {
   $('#auth-otp-wrap').hidden = false;
   authPassword.disabled = true;
   authOtp.disabled = false;
+  authOtp.required = true;
   authEmail.readOnly = true;
   authSubmit.innerHTML = 'Подтвердить почту <span>→</span>';
   authOtp.focus();
