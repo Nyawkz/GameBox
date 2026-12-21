@@ -30,3 +30,25 @@
 .profile-dialog-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
 .profile-dialog-actions .auth-submit{width:auto;min-width:130px;margin:0;padding:0 15px}
 @media(max-width:620px){.profile-dialog{padding:24px 20px}.profile-edit-card{align-items:flex-start;flex-direction:column}.profile-edit-card .subtle-button{width:100%}}
+
+/* Roblox-inspired home hierarchy */
+.profile-strip{margin-top:8px;min-height:96px;padding:17px 20px;border-radius:17px}
+.profile-identity strong{font-size:18px;letter-spacing:-.4px}
+.profile-identity small{font-size:11px}
+.friends-row{min-height:116px;overflow-x:auto;scrollbar-width:none}
+.friends-row::-webkit-scrollbar{display:none}
+.friends-empty{max-width:320px;line-height:1.5}
+.featured-section{margin-top:27px}
+.feature-art{height:290px}
+.game-grid{gap:16px}
+.game-card{transition:transform .18s ease,border-color .18s ease}
+.game-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.catalog-count{margin-left:auto;align-self:center;color:var(--muted);font-size:10px}
+.catalog-disclaimer{margin:16px 0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:620px){
+  .profile-strip{margin-top:3px;min-height:77px;padding:12px 13px}
+  .profile-identity strong{font-size:14px}
+  .friends-row{min-height:98px}
+  .feature-art{height:205px}
+  .game-grid{gap:9px}
+}
