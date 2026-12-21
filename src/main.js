@@ -79,7 +79,7 @@ function closeAuth() {
   document.body.classList.remove('dialog-open');
   authMessage.textContent = '';
 }
-$('[data-close-auth]').forEach(button => button.addEventListener('click', closeAuth));
+$$('[data-close-auth]').forEach(button => button.addEventListener('click', closeAuth));
 document.addEventListener('keydown', event => { if (event.key === 'Escape') { if (!profileOverlay?.hidden) closeProfileEditor(); else if (!overlay.hidden) closeAuth(); } });
 $('#open-auth').addEventListener('click', () => openAuth('login'));
 $('#strip-action').addEventListener('click', () => state.user ? showView('profile') : openAuth('signup'));
@@ -258,7 +258,7 @@ function closeProfileEditor() {
   document.body.classList.remove('dialog-open');
 }
 $('#edit-profile').addEventListener('click', openProfileEditor);
-$('[data-close-profile]').forEach(button => button.addEventListener('click', closeProfileEditor));
+$$('[data-close-profile]').forEach(button => button.addEventListener('click', closeProfileEditor));
 $('#profile-avatar-file').addEventListener('change', event => {
   const file = event.target.files?.[0];
   if (!file) return;
