@@ -112,13 +112,17 @@
       <label for="auth-email">Электронная почта</label><input id="auth-email" type="email" placeholder="name@example.com" autocomplete="email" required>
       <div id="auth-password-wrap"><label for="auth-password">Пароль</label><input id="auth-password" type="password" placeholder="Не менее 8 символов" minlength="8" autocomplete="new-password" required></div>
       <div id="auth-otp-wrap" hidden><label for="auth-otp">Код из письма</label><input id="auth-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" disabled><button id="resend-otp" class="resend-otp" type="button">Отправить код повторно</button></div>
+      <div class="signup-consents" id="signup-consents" hidden>
+        <label class="consent-option"><input id="accept-terms" type="checkbox"><span>Я принимаю <a href="./TERMS_OF_SERVICE.md" target="_blank" rel="noopener noreferrer">Условия использования</a>, <a href="./CONTENT_POLICY.md" target="_blank" rel="noopener noreferrer">Правила контента</a> и <a href="./COPYRIGHT_POLICY.md" target="_blank" rel="noopener noreferrer">Политику авторских прав</a>.</span></label>
+        <label class="consent-option"><input id="accept-privacy" type="checkbox"><span>Я даю отдельное согласие на обработку персональных данных и ознакомился(ась) с <a href="./PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a> и <a href="./PERSONAL_DATA_CONSENT.md" target="_blank" rel="noopener noreferrer">текстом согласия</a>.</span></label>
+      </div>
       <button class="auth-submit" id="auth-submit" type="submit">Войти в GameBox <span>→</span></button>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
     </form>
     <div class="auth-divider"><span>или</span></div>
     <button class="google-button" id="google-signin"><span class="google-logo">G</span> Продолжить с Google</button>
     <button class="oauth-soon-button" type="button" disabled aria-disabled="true"><span class="github-logo">●</span> GitHub <small>Скоро</small></button>
-    <p class="auth-footnote">Продолжая, ты соглашаешься с правилами использования GameBox.</p>
+    <p class="auth-footnote">GameBox — независимый проект. <a href="./DISCLAIMER.md" target="_blank" rel="noopener noreferrer">Отказ от гарантий</a> · <a href="./LICENSE" target="_blank" rel="noopener noreferrer">Лицензия исходного кода</a>.</p>
   </section>
 </div>
 <div class="profile-overlay" id="profile-overlay" hidden>
