@@ -22,7 +22,7 @@ GameBox está en una fase inicial de desarrollo. El repositorio incluye una inte
 
 ## Funciones aún no disponibles
 
-Las tarjetas del catálogo son conceptos de demostración, no juegos publicados. El estado en línea y los logros aún no están disponibles. La búsqueda de jugadores, las solicitudes de amistad y la lista de amigos ya funcionan. Los apodos y avatares son visibles para los jugadores conectados en las búsquedas; las direcciones de correo no se muestran. El apodo y el avatar de un usuario conectado se guardan en Neon Data API y están disponibles al iniciar sesión desde otro dispositivo. Los ajustes de invitado y la biblioteca de favoritos siguen guardándose localmente en el navegador.
+El catálogo ya incluye proyectos publicados: Chess Chaos, Chemistry Lab, NPC — Dummy Lab, Tech Business y Shelter Sonara. Algunas tarjetas pueden representar proyectos que todavía están en desarrollo. El estado en línea y los logros aún no están disponibles. La búsqueda de jugadores, las solicitudes de amistad y la lista de amigos ya funcionan. Los apodos y avatares son visibles para los jugadores conectados en las búsquedas; las direcciones de correo no se muestran. El apodo y el avatar de un usuario conectado se guardan en Neon Data API y están disponibles al iniciar sesión desde otro dispositivo. Los ajustes de invitado y la biblioteca de favoritos siguen guardándose localmente en el navegador.
 
 El inicio de sesión con GitHub aún no está configurado. Para producción, se recomienda configurar credenciales OAuth propias de Google.
 
