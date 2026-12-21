@@ -30,16 +30,15 @@ function profilePrefs() {
 async function hydrateProfile() {
   if (!state.user) { state.profile = null; return; }
   const cached = readLocalProfile();
-  state.profile = cached;
+  const defaultNickname = `Игрок-${String(state.user.id).slice(-4)}`;
+  state.profile = {nickname:cached.nickname || defaultNickname,avatar:cached.avatar || ''};
   renderUser();
   try {
     const remote = await fetchProfile();
     if (remote) {
       state.profile = { nickname: remote.nickname, avatar: remote.avatar_data || '' };
     } else {
-      const fallbackName = (state.user.name || state.user.email?.split('@')[0] || 'Игрок').trim();
-      const nickname = cached.nickname || (fallbackName.length >= 2 ? fallbackName : `Игрок${String(state.user.id).slice(0,4)}`);
-      const saved = await persistProfile(state.user.id, {nickname,avatar:cached.avatar || ''});
+      const saved = await persistProfile(state.user.id, state.profile);
       state.profile = { nickname: saved.nickname, avatar: saved.avatar_data || '' };
     }
     localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile || {}));
@@ -211,7 +210,7 @@ authForm.addEventListener('submit', async event => {
       return;
     }
     if (state.authMode === 'signup') {
-      await signUp(authEmail.value.trim(), authPassword.value, authEmail.value.split('@')[0]);
+      await signUp(authEmail.value.trim(), authPassword.value, 'Игрок');
       setVerificationMode();
       message(`Код подтверждения отправлен на ${authEmail.value.trim()}.`, 'success');
       return;
@@ -502,7 +501,7 @@ const profileOverlay = $('#profile-overlay');
 let pendingAvatar = '';
 function openProfileEditor() {
   const prefs = profilePrefs();
-  $('#profile-nickname').value = prefs.nickname || (state.user?.name || state.user?.email?.split('@')[0] || '');
+  $('#profile-nickname').value = prefs.nickname || (state.user ? `Игрок-${String(state.user.id).slice(-4)}` : '');
   pendingAvatar = prefs.avatar || '';
   const preview = $('#avatar-preview');
   preview.textContent = initials(state.user);
@@ -579,7 +578,7 @@ $('#reset-profile').addEventListener('click', async () => {
   pendingAvatar = '';
   if (state.user) {
     try {
-      const nickname = state.user.name || state.user.email?.split('@')[0] || 'Игрок';
+      const nickname = `Игрок-${String(state.user.id).slice(-4)}`;
       const saved = await persistProfile(state.user.id, {nickname, avatar:''});
       state.profile = {nickname:saved.nickname, avatar:''};
       localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
