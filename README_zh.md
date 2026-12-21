@@ -66,3 +66,11 @@ GameBox 使用 Neon Auth。公开服务端点配置在 `src/config.js` 中。请
 - `.github/workflows/deploy.yml` — 自动部署工作流。
 
 所有语言版本请参阅根目录的 [README.md](README.md)。
+
+## 已发布项目
+
+- [Chess Chaos](https://nyawkz.github.io/chess-chaos/) — 支持 AI、Stockfish 和在线对局的国际象棋。
+- [Chemistry Lab](https://nyawkz.github.io/chemistry/) — 交互式 3D 实验室。
+- [NPC — Dummy Lab](https://nyawkz.github.io/npc/) — NPC 实验沙盒。
+- [Tech Business](https://nyawkz.github.io/tech-buisness/) — 科技公司模拟经营游戏。
+- [Shelter Sonara](https://nyawkz.github.io/bunker/) — 桌游《Bunker》角色与灾难生成器。
