@@ -58,3 +58,36 @@
 .oauth-soon-button{width:100%;height:43px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;opacity:.65;cursor:not-allowed}
 .oauth-soon-button small{float:right;margin-right:12px;padding:3px 6px;border-radius:5px;background:var(--surface2);font-size:9px}
 .github-logo{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:7px;border-radius:50%;background:var(--surface2);color:var(--text);font-size:14px}
+
+/* Friends discovery and social lists */
+.home-friends-list{display:flex;align-items:center;gap:13px;min-width:0}
+.home-friend{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:70px;border:0;background:none;color:var(--text);cursor:pointer}
+.home-friend .avatar{width:58px;height:58px}
+.home-friend small{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:var(--muted)}
+.friends-app{display:grid;gap:14px}
+.friends-app[hidden],.friend-empty[hidden],#home-friends-empty[hidden]{display:none!important}
+.friend-search-panel h2,.friends-app .settings-card>h2{font-size:15px;margin:0 0 13px}
+.friend-search-row{display:flex;gap:9px}
+.friend-search-row input{min-width:0;flex:1;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);outline:none;font-size:12px}
+.friend-search-row input:focus{border-color:var(--accent)}
+.friend-feedback,.friend-empty{font-size:10px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+.friend-results,.friend-list,#incoming-requests,#outgoing-requests{display:grid;gap:8px}
+.friend-subsection+.friend-subsection{margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}
+.friend-subsection h3{font-size:11px;color:var(--muted);margin:0 0 10px}
+.friend-user-row{display:flex;align-items:center;gap:11px;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.friend-row-avatar{width:42px;height:42px}
+.friend-user-info{flex:1;min-width:0}
+.friend-user-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-user-info small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
+.friend-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.friend-row-actions .subtle-button,.friend-row-actions .primary-small{padding:8px 10px;font-size:9px;white-space:nowrap}
+.friend-row-actions button:disabled{opacity:.55;cursor:default}
+@media(max-width:620px){
+  .home-friends-list{gap:8px}
+  .home-friend .avatar{width:48px;height:48px}
+  .home-friend{max-width:58px}
+  .friend-user-row{gap:8px;padding:9px}
+  .friend-row-avatar{width:36px;height:36px}
+  .friend-row-actions{gap:4px}
+  .friend-row-actions .subtle-button,.friend-row-actions .primary-small{padding:7px 8px;font-size:8px}
+}
