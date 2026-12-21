@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gamebox-shell-v4';
+const CACHE_NAME = 'gamebox-shell-v5';
 const SCOPE_URL = new URL('./', self.registration.scope);
 const SHELL = [
   new URL('./', SCOPE_URL).href,
