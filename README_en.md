@@ -28,7 +28,7 @@ GitHub sign-in is not configured yet. For production use, configure your own Goo
 
 ## Technology
 
-HTML, CSS, JavaScript (ES modules), Neon Auth, GitHub Pages, GitHub Actions, and PWA.
+HTML, CSS, JavaScript (ES modules), Neon Auth, Neon Data API, GitHub Pages, GitHub Actions, and PWA.
 
 ## Run locally
 
