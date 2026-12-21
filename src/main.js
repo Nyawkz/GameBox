@@ -85,9 +85,37 @@ $('#strip-action').addEventListener('click', () => state.user ? showView('profil
 $('#profile-auth-action').addEventListener('click', () => state.user ? handleSignOut() : openAuth('login'));
 $('#settings-auth-action').addEventListener('click', () => state.user ? handleSignOut() : openAuth('login'));
 $('#friends-login').addEventListener('click', () => openAuth('login'));
-$('#add-friend').addEventListener('click', () => state.user ? toast('Поиск друзей появится в следующем обновлении.') : openAuth('login'));
+async function inviteFriends() {
+  const invite = {title:'GameBox',text:'Присоединяйся ко мне в GameBox — открытой игровой платформе.',url:window.location.href};
+  try {
+    if (navigator.share) await navigator.share(invite);
+    else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(invite.url);
+      toast('Ссылка на GameBox скопирована.');
+    } else toast('Скопируй ссылку на GameBox из адресной строки.');
+  } catch (error) {
+    if (error?.name !== 'AbortError') toast('Не удалось открыть меню отправки.');
+  }
+}
+$('#add-friend').addEventListener('click', () => state.user ? inviteFriends() : openAuth('login'));
 $('#profile-chip').addEventListener('click', () => showView('profile'));
 $('#notifications').addEventListener('click', () => toast('Пока новых уведомлений нет.'));
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  $('#install-app').textContent = 'Установить приложение';
+});
+$('#install-app').addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    return;
+  }
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  toast(isAppleMobile ? 'Нажми «Поделиться» в Safari, затем «На экран Домой».' : 'Открой меню браузера и выбери «Установить приложение» или «Добавить на главный экран».');
+});
 $$('[data-auth-mode]').forEach(button => button.addEventListener('click', () => setAuthMode(button.dataset.authMode)));
 
 function setAuthMode(mode) {
