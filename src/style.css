@@ -102,3 +102,59 @@
 .game-launch:hover{filter:brightness(1.1)}
 .game-coming{padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:9px;font-weight:700}
 .feature-info .round-arrow{display:grid;place-items:center;text-decoration:none}
+
+
+/* Clean mobile-first layout and dedicated authentication entry */
+.auth-overlay.auth-required{z-index:100;padding:clamp(22px,6vw,72px);background:var(--bg);align-items:center}
+.auth-overlay.auth-required .auth-backdrop{background:var(--bg);backdrop-filter:none}
+.auth-overlay.auth-required .auth-dialog{width:min(100%,430px);max-height:calc(100dvh - 44px);padding:clamp(24px,5vw,42px);border:0;border-radius:0;background:transparent;box-shadow:none;overflow:auto}
+.auth-overlay.auth-required .dialog-close{display:none}
+.auth-overlay.auth-required .auth-brand{margin-bottom:clamp(34px,7vh,68px);font-size:20px}
+.auth-overlay.auth-required .auth-dialog h2{font-size:clamp(27px,5vw,34px);letter-spacing:-1.2px}
+.auth-overlay.auth-required .auth-description{font-size:13px;margin-bottom:30px}
+.auth-overlay.auth-required .auth-tabs{margin-bottom:30px}
+.auth-overlay.auth-required .auth-dialog label{font-size:11px;margin:18px 0 9px}
+.auth-overlay.auth-required .auth-dialog input{height:52px;font-size:14px;border-radius:12px}
+.auth-overlay.auth-required .auth-submit{height:52px;margin-top:24px;border-radius:12px;font-size:13px}
+.auth-overlay.auth-required .google-button{height:50px;border-radius:12px;font-size:12px}
+.auth-overlay.auth-required .oauth-soon-button{height:48px;border-radius:12px}
+.auth-overlay.auth-required .auth-footnote{margin-top:24px;font-size:10px}
+@media(max-width:620px){
+  .topbar{height:62px;padding:0 17px;gap:12px}
+  .menu-button{display:none}
+  .brand{font-size:18px}
+  .search-box{display:none}
+  .top-actions{margin-left:auto;gap:7px}
+  .top-actions .notification-button{display:none}
+  .main-content{width:auto;margin:0;padding:34px 17px calc(105px + env(safe-area-inset-bottom))}
+  .right-rail{top:auto;right:0;bottom:0;left:0;transform:none;width:auto;height:calc(68px + env(safe-area-inset-bottom));padding:6px 7px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:row;justify-content:space-around;align-items:stretch;gap:3px;border:0;border-top:1px solid var(--line);border-radius:0;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(20px);box-shadow:0 -8px 30px #00000012
+  }
+  .rail-link{flex:1;min-width:0;min-height:0;border-radius:11px;gap:4px}
+  .rail-link svg{width:20px;height:20px}
+  .rail-link span{font-size:9px}
+  .rail-spacer{display:none}
+  .section-heading{margin-bottom:19px}
+  .friends-section,.featured-section,.games-section{margin-top:42px}
+  .profile-strip{margin:0 0 38px;padding:16px;border-radius:16px}
+  .profile-identity strong{font-size:14px}
+  .profile-identity small{font-size:10px}
+  .friends-row{min-height:82px;gap:14px}
+  .friends-empty{font-size:11px;max-width:230px}
+  .feature-art{height:230px}
+  .feature-info{padding:17px}
+  .feature-info h3{font-size:16px}
+  .feature-info p{font-size:11px;line-height:1.55}
+  .game-grid{gap:12px}
+  .game-art{height:125px}
+  .game-meta{padding:11px}
+  .game-meta strong{font-size:11px}
+  .game-meta small{font-size:9px}
+  .page-heading{margin:4px 0 30px}
+  .page-heading h1{font-size:29px}
+  .page-heading .muted{font-size:12px}
+}
+@media(max-width:370px){
+  .main-content{padding-left:14px;padding-right:14px}
+  .rail-link span{font-size:8px}
+  .rail-link svg{width:18px;height:18px}
+}
