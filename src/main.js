@@ -192,6 +192,7 @@ authForm.addEventListener('submit', async event => {
       await verifyEmail(authEmail.value.trim(), authOtp.value.trim());
       state.user = await getCurrentUser();
       await hydrateProfile();
+      if (state.user) $('#app').hidden = false;
       closeAuth();
       renderUser();
       toast(state.user ? 'Почта подтверждена. Добро пожаловать!' : 'Почта подтверждена. Теперь войди.');
