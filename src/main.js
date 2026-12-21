@@ -282,7 +282,8 @@ const gameCatalog = [
   {id:'open-playground',name:'Open Playground',category:'Песочницы',tag:'SANDBOX',symbol:'⌁',art:'three',description:'Свобода экспериментов и творчества.'},
   {id:'mindshift',name:'Mindshift',category:'Головоломки',tag:'PUZZLE',symbol:'⬡',art:'four',description:'Задачи, которые заставляют думать.'}
 ];
-const favorites = new Set(JSON.parse(localStorage.getItem('gamebox.library') || '[]'));
+let storedFavorites = []; try { storedFavorites = JSON.parse(localStorage.getItem('gamebox.library') || '[]'); } catch { storedFavorites = []; }
+const favorites = new Set(Array.isArray(storedFavorites) ? storedFavorites : []);
 let activeCategory = 'Все';
 function createGameCard(game) {
   const card = document.createElement('article');
@@ -317,7 +318,7 @@ function renderCatalog() {
   );
   matches.forEach(game => catalog.append(createGameCard(game)));
   $('#catalog-empty').hidden = matches.length > 0;
-  $('#catalog-count').textContent = `${matches.length} ${matches.length === 1 ? 'проект' : 'проекта'}`;
+  $('#catalog-count').textContent = `${matches.length} ${matches.length === 1 ? 'проект' : matches.length > 1 && matches.length < 5 ? 'проекта' : 'проектов'}`;
 }
 function renderHomeGames() {
   const grid = $('#game-grid');
