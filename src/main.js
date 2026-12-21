@@ -271,11 +271,7 @@ $('#reset-profile').addEventListener('click', () => {
 
 
 $('#clear-search')?.addEventListener('click', () => { $('#global-search').value = ''; activeCategory = 'Все'; $$('.filter-chip').forEach((chip,index) => chip.classList.toggle('selected', index === 0)); renderCatalog(); });
-$$('.filter-chip').forEach(button => button.addEventListener('click', () => {
-  $$$('.filter-chip').forEach(chip => chip.classList.remove('selected'));
-  button.classList.add('selected');
-  toast(button.textContent === 'Все' ? 'Показаны все доступные проекты.' : `Фильтр «${button.textContent}» будет применён к каталогу игр.`);
-}));
+
 const gameCatalog = [
   {id:'arcade-district',name:'Arcade District',category:'Аркады',tag:'ARCADE',symbol:'✦',art:'one',description:'Короткие игровые испытания и рекорды.'},
   {id:'unknown-worlds',name:'Unknown Worlds',category:'Приключения',tag:'ADVENTURE',symbol:'◈',art:'two',description:'Исследуй неизвестные пространства.'},
