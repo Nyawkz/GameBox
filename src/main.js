@@ -151,6 +151,7 @@ function setAuthMode(mode) {
   $('#auth-description').textContent = mode === 'signup' ? 'Один аккаунт для твоих игровых миров.' : 'Войди, чтобы продолжить.';
   $('#auth-password-wrap').hidden = false;
   $('#auth-otp-wrap').hidden = true;
+  $('#signup-consents').hidden = mode !== 'signup';
   authPassword.disabled = false;
   authOtp.disabled = true;
   authOtp.required = false;
@@ -182,6 +183,9 @@ function message(text, type = '') {
 
 authForm.addEventListener('submit', async event => {
   event.preventDefault();
+  if (state.authMode === 'signup' && (!$('#accept-terms').checked || !$('#accept-privacy').checked)) {
+    return message('Для регистрации нужно отдельно принять условия и дать согласие на обработку персональных данных.', 'error');
+  }
   if (!isConfigured()) return message('Авторизация пока не настроена.', 'error');
   if (!authForm.reportValidity()) return;
   const original = authSubmit.innerHTML;
@@ -221,6 +225,9 @@ authForm.addEventListener('submit', async event => {
   }
 });
 $('#google-signin').addEventListener('click', async () => {
+  if (!$('#accept-terms').checked || !$('#accept-privacy').checked) {
+    return message('Перед продолжением через Google отметь оба пункта согласия во вкладке «Регистрация».', 'error');
+  }
   if (!isConfigured()) return message('Авторизация пока не настроена.', 'error');
   const button = $('#google-signin');
   button.disabled = true;
