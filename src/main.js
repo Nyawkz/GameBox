@@ -467,6 +467,7 @@ async function handleFriendRequest(requestId,status) {
     toast(status==='accepted' ? 'Теперь вы друзья.' : 'Заявка отклонена.');
     await loadFriendsPage();
     await loadHomeFriends(true);
+    if ($('#friend-search').value.trim()) await runFriendSearch();
   } catch (error) {
     toast(error?.message || 'Не удалось обработать заявку.');
   }
