@@ -13,7 +13,7 @@ GameBox está en una fase inicial de desarrollo. El repositorio incluye una inte
 - Inicio de sesión con Google mediante Neon Auth (credenciales OAuth compartidas de Neon).
 - Restauración de sesiones.
 - Página principal con perfil, sección de amigos, banner destacado y tarjetas de juegos.
-- Edición local del apodo y del avatar.
+- Edición del apodo y del avatar con sincronización de la cuenta; los ajustes de invitado siguen siendo locales.
 - Catálogo con búsqueda y filtros por categoría.
 - Biblioteca local de juegos favoritos.
 - Temas claro y oscuro, con opción de seguir el sistema.
