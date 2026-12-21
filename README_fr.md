@@ -28,7 +28,7 @@ La connexion GitHub n'est pas configurée. Pour une utilisation en production, i
 
 ## Technologies
 
-HTML, CSS, JavaScript (modules ES), Neon Auth, GitHub Pages, GitHub Actions et PWA.
+HTML, CSS, JavaScript (modules ES), Neon Auth, Neon Data API, GitHub Pages, GitHub Actions et PWA.
 
 ## Lancement local
 
