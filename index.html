@@ -137,11 +137,25 @@
     <p class="auth-description">Эти настройки пока сохраняются только на этом устройстве.</p>
     <label for="profile-nickname">Никнейм</label>
     <input id="profile-nickname" maxlength="24" minlength="2" autocomplete="nickname" placeholder="Твой никнейм">
-    <label for="profile-avatar-file">Аватар</label>
-    <div class="avatar-editor-row"><span class="avatar avatar-xl" id="avatar-preview">?</span><label class="file-button" for="profile-avatar-file">Выбрать изображение</label><input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+    <label>Персонаж</label>
+    <div class="avatar-character-picker" id="avatar-character-picker" role="group" aria-label="Выбор игрового персонажа">
+      <button type="button" class="avatar-choice" data-avatar="🧑‍🚀" aria-label="Космонавт">🧑‍🚀</button>
+      <button type="button" class="avatar-choice" data-avatar="🧙" aria-label="Маг">🧙</button>
+      <button type="button" class="avatar-choice" data-avatar="🥷" aria-label="Ниндзя">🥷</button>
+      <button type="button" class="avatar-choice" data-avatar="🤖" aria-label="Робот">🤖</button>
+      <button type="button" class="avatar-choice" data-avatar="🧛" aria-label="Вампир">🧛</button>
+      <button type="button" class="avatar-choice" data-avatar="🧝" aria-label="Эльф">🧝</button>
+      <button type="button" class="avatar-choice" data-avatar="🧑‍🍳" aria-label="Повар">🧑‍🍳</button>
+      <button type="button" class="avatar-choice" data-avatar="🦸" aria-label="Супергерой">🦸</button>
+      <button type="button" class="avatar-choice" data-avatar="🧑‍🔬" aria-label="Учёный">🧑‍🔬</button>
+      <button type="button" class="avatar-choice" data-avatar="🧟" aria-label="Зомби">🧟</button>
+      <button type="button" class="avatar-choice" data-avatar="🧑‍🎤" aria-label="Музыкант">🧑‍🎤</button>
+      <button type="button" class="avatar-choice" data-avatar="🧑‍🚒" aria-label="Пожарный">🧑‍🚒</button>
+    </div>
+    <div class="avatar-editor-row"><span class="avatar avatar-xl" id="avatar-preview">?</span><span class="profile-hint">Выбери персонажа для своего профиля.</span></div>
     <p class="profile-hint" id="profile-nickname-hint">Никнейм можно менять раз в 48 часов.</p>
-    <p class="profile-hint" id="profile-edit-message">PNG, JPG или WebP · до 2 МБ</p>
-    <div class="profile-dialog-actions"><button class="subtle-button" id="reset-profile">Сбросить аватар</button><button class="auth-submit" id="save-profile">Сохранить</button></div>
+    <p class="profile-hint" id="profile-edit-message">Аватар — игровой персонаж, загрузка фотографий отключена.</p>
+    <div class="profile-dialog-actions"><button class="subtle-button" id="reset-profile">Сбросить персонажа</button><button class="auth-submit" id="save-profile">Сохранить</button></div>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
