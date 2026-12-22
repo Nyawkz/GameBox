@@ -16,9 +16,9 @@ export async function fetchProfile() {
 
 export async function isUsernameAvailable(username) {
   const client = await getDataClient();
-  const { data, error } = await client.from('gamebox_profiles').select('user_id').eq('username', username.toLowerCase()).limit(1);
+  const { data, error } = await client.rpc('gamebox_username_available', { candidate_username: username.toLowerCase() });
   if (error) throw error;
-  return !data?.length;
+  return Boolean(data);
 }
 
 export async function persistProfile(userId, profile) {
