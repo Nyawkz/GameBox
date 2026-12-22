@@ -8,7 +8,7 @@ export async function fetchProfile() {
   const client = await getDataClient();
   const { data, error } = await client
     .from('gamebox_profiles')
-    .select('nickname,avatar_data')
+    .select('nickname,avatar_data,username,gamebox_id,nickname_changed_at')
     .limit(1);
   if (error) throw error;
   return data?.[0] || null;
@@ -20,7 +20,8 @@ export async function persistProfile(userId, profile) {
     user_id: userId,
     nickname: profile.nickname,
     avatar_data: profile.avatar || null,
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
+    ...(profile.username ? { username: profile.username } : {})
   };
   const existing = await client
     .from('gamebox_profiles')
@@ -31,7 +32,7 @@ export async function persistProfile(userId, profile) {
   const query = existing.data?.length
     ? client.from('gamebox_profiles').update(payload).eq('user_id', userId)
     : client.from('gamebox_profiles').insert(payload);
-  const { data, error } = await query.select('nickname,avatar_data').limit(1);
+  const { data, error } = await query.select('nickname,avatar_data,username,gamebox_id,nickname_changed_at').limit(1);
   if (error) throw error;
   if (!data?.[0]) throw new Error('Сервер не вернул сохранённый профиль.');
   return data[0];
