@@ -1,5 +1,5 @@
 import { isConfigured, signUp, signIn, verifyEmail, resendVerificationEmail, signInWithGoogle, getCurrentUser, signOut } from './auth.js';
-import { fetchProfile, persistProfile } from './profile.js';
+import { fetchProfile, persistProfile, isUsernameAvailable } from './profile.js';
 import { searchPlayers, getFriendRequests, getFriends, getProfiles, sendFriendRequest, answerFriendRequest, removeFriend } from './friends.js';
 import { checkAdmin, listAdminUsers, adminUpdateUsername, adminResetUsername, adminUpdateNickname, adminSetBan } from './admin.js';
 
@@ -172,6 +172,9 @@ function setVerificationMode() {
   $('#auth-title').textContent = 'Проверь почту';
   $('#auth-description').textContent = 'Введи одноразовый код из письма от GameBox.';
   $('#auth-password-wrap').hidden = true;
+  $('#auth-username-wrap').hidden = true;
+  $('#auth-username').required = false;
+  $('#signup-consents').hidden = true;
   $('#auth-otp-wrap').hidden = false;
   authPassword.disabled = true;
   authOtp.disabled = false;
@@ -187,11 +190,11 @@ function message(text, type = '') {
 
 authForm.addEventListener('submit', async event => {
   event.preventDefault();
-  if (state.authMode === 'signup' && (!$('#accept-terms').checked || !$('#accept-privacy').checked)) {
+  if (state.authMode === 'signup' && !state.verifying && (!$('#accept-terms').checked || !$('#accept-privacy').checked)) {
     return message('Для регистрации нужно отдельно принять условия и дать согласие на обработку персональных данных.', 'error');
   }
   const chosenUsername = $('#auth-username').value.trim().toLowerCase();
-  if (state.authMode === 'signup' && !/^[a-z0-9_]{3,24}$/.test(chosenUsername)) return message('Username: 3–24 символа, только латинские буквы, цифры и _.','error');
+  if (state.authMode === 'signup' && !state.verifying && !/^[a-z0-9_]{3,24}$/.test(chosenUsername)) return message('Username: 3–24 символа, только латинские буквы, цифры и _.','error');
   if (!isConfigured()) return message('Авторизация пока не настроена.', 'error');
   if (!authForm.reportValidity()) return;
   const original = authSubmit.innerHTML;
@@ -210,6 +213,7 @@ authForm.addEventListener('submit', async event => {
       return;
     }
     if (state.authMode === 'signup') {
+      if (!await isUsernameAvailable(chosenUsername)) return message('Этот username уже занят. Выбери другой.', 'error');
       sessionStorage.setItem('gamebox.pendingUsername',chosenUsername);
       await signUp(authEmail.value.trim(),authPassword.value,chosenUsername);
       setVerificationMode();
