@@ -1,10 +1,11 @@
 import { isConfigured, signUp, signIn, verifyEmail, resendVerificationEmail, signInWithGoogle, getCurrentUser, signOut } from './auth.js';
 import { fetchProfile, persistProfile } from './profile.js';
 import { searchPlayers, getFriendRequests, getFriends, getProfiles, sendFriendRequest, answerFriendRequest, removeFriend } from './friends.js';
+import { checkAdmin, listAdminUsers, adminUpdateUsername, adminResetUsername, adminUpdateNickname, adminSetBan } from './admin.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { user: null, profile: null, pendingFriendCount: 0, authMode: 'login', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
+const state = { user: null, profile: null, isAdmin: false, pendingFriendCount: 0, authMode: 'login', verifying: false, view: 'home', theme: localStorage.getItem('gamebox.theme') || 'system' };
 const overlay = $('#auth-overlay');
 const authForm = $('#auth-form');
 const authMessage = $('#auth-message');
@@ -31,20 +32,20 @@ async function hydrateProfile() {
   if (!state.user) { state.profile = null; return; }
   const cached = readLocalProfile();
   const defaultNickname = `Игрок-${String(state.user.id).slice(-4)}`;
-  state.profile = {nickname:cached.nickname || defaultNickname,avatar:cached.avatar || ''};
+  const pendingUsername = sessionStorage.getItem('gamebox.pendingUsername') || '';
+  state.profile = {nickname:cached.nickname || pendingUsername || defaultNickname,avatar:cached.avatar || '',username:cached.username || '',gamebox_id:cached.gamebox_id || null,nickname_changed_at:cached.nickname_changed_at || null};
   renderUser();
   try {
     const remote = await fetchProfile();
-    if (remote) {
-      state.profile = { nickname: remote.nickname, avatar: remote.avatar_data || '' };
-    } else {
-      const saved = await persistProfile(state.user.id, state.profile);
-      state.profile = { nickname: saved.nickname, avatar: saved.avatar_data || '' };
+    if (remote) state.profile = { nickname:remote.nickname, avatar:remote.avatar_data || '', username:remote.username, gamebox_id:remote.gamebox_id, nickname_changed_at:remote.nickname_changed_at };
+    else {
+      const saved = await persistProfile(state.user.id,{...state.profile,nickname:pendingUsername || state.profile.nickname,username:pendingUsername || undefined});
+      state.profile = {nickname:saved.nickname,avatar:saved.avatar_data || '',username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
     }
-    localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile || {}));
-  } catch (error) {
-    console.warn('GameBox profile sync:', error);
-  }
+    sessionStorage.removeItem('gamebox.pendingUsername');
+    localStorage.setItem(profileStorageKey(),JSON.stringify(state.profile || {}));
+  } catch(error) { console.warn('GameBox profile sync:',error); }
+  await refreshAdminAccess();
   renderUser();
 }
 function displayName(user) {
@@ -90,6 +91,7 @@ function showView(view) {
   if (view === 'library') renderLibrary();
   if (view === 'discover') renderCatalog();
   if (view === 'friends') loadFriendsPage();
+  if (view === 'admin') loadAdminUsers();
 }
 $$('.rail-link[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
 $$('[data-go]').forEach(button => button.addEventListener('click', () => showView(button.dataset.go)));
@@ -152,6 +154,8 @@ function setAuthMode(mode) {
   $('#auth-password-wrap').hidden = false;
   $('#auth-otp-wrap').hidden = true;
   $('#signup-consents').hidden = mode !== 'signup';
+  $('#auth-username-wrap').hidden = mode !== 'signup';
+  $('#auth-username').required = mode === 'signup';
   authPassword.disabled = false;
   authOtp.disabled = true;
   authOtp.required = false;
@@ -186,6 +190,8 @@ authForm.addEventListener('submit', async event => {
   if (state.authMode === 'signup' && (!$('#accept-terms').checked || !$('#accept-privacy').checked)) {
     return message('Для регистрации нужно отдельно принять условия и дать согласие на обработку персональных данных.', 'error');
   }
+  const chosenUsername = $('#auth-username').value.trim().toLowerCase();
+  if (state.authMode === 'signup' && !/^[a-z0-9_]{3,24}$/.test(chosenUsername)) return message('Username: 3–24 символа, только латинские буквы, цифры и _.','error');
   if (!isConfigured()) return message('Авторизация пока не настроена.', 'error');
   if (!authForm.reportValidity()) return;
   const original = authSubmit.innerHTML;
@@ -204,7 +210,8 @@ authForm.addEventListener('submit', async event => {
       return;
     }
     if (state.authMode === 'signup') {
-      await signUp(authEmail.value.trim(), authPassword.value, 'Игрок');
+      sessionStorage.setItem('gamebox.pendingUsername',chosenUsername);
+      await signUp(authEmail.value.trim(),authPassword.value,chosenUsername);
       setVerificationMode();
       message(`Код подтверждения отправлен на ${authEmail.value.trim()}.`, 'success');
       return;
@@ -225,10 +232,13 @@ authForm.addEventListener('submit', async event => {
   }
 });
 $('#google-signin').addEventListener('click', async () => {
+  const chosenUsername=$('#auth-username').value.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,24}$/.test(chosenUsername)) return message('Сначала открой вкладку «Регистрация» и выбери username (3–24 символа).','error');
   if (!$('#accept-terms').checked || !$('#accept-privacy').checked) {
     return message('Перед продолжением через Google отметь оба пункта согласия во вкладке «Регистрация».', 'error');
   }
   if (!isConfigured()) return message('Авторизация пока не настроена.', 'error');
+  sessionStorage.setItem('gamebox.pendingUsername',chosenUsername);
   const button = $('#google-signin');
   button.disabled = true;
   button.textContent = 'Переходим к Google…';
@@ -246,6 +256,7 @@ async function handleSignOut() {
     await signOut();
     state.user = null;
     state.profile = null;
+    state.isAdmin = false;
     state.pendingFriendCount = 0;
     $('#app').hidden = true;
     renderUser();
@@ -269,6 +280,8 @@ function renderUser() {
     $('#top-name').textContent = name;
   $('#profile-name').textContent = name;
   $('#profile-email').textContent = user?.email || 'Войди, чтобы открыть профиль';
+  $('#profile-username').textContent = user ? `@${prefs.username || '—'} · ID ${prefs.gamebox_id || '…'}` : 'Username и ID появятся после регистрации';
+  $('#admin-nav').hidden = !user || !state.isAdmin;
   $('#settings-account').textContent = user ? `Выполнен вход: ${user.email}` : 'Ты используешь GameBox как гость.';
   $('#open-auth').hidden = Boolean(user);
   $('#profile-chip').hidden = !user;
@@ -280,6 +293,40 @@ function renderUser() {
   loadHomeFriends();
 }
 
+async function refreshAdminAccess(){
+  state.isAdmin=false;
+  if(!state.user){$('#admin-nav').hidden=true;return;}
+  try{state.isAdmin=await checkAdmin();}catch(error){console.warn('GameBox admin check:',error);}
+  $('#admin-nav').hidden=!state.isAdmin;
+  if(!state.isAdmin&&state.view==='admin')showView('home');
+}
+function adminStatus(text,isError=false){const el=$('#admin-status');el.textContent=text;el.classList.toggle('error',isError);}
+function adminButton(label,className,handler){const b=document.createElement('button');b.type='button';b.className=className;b.textContent=label;b.addEventListener('click',handler);return b;}
+function renderAdminUsers(users){
+  const root=$('#admin-users');root.replaceChildren();
+  if(!users.length){root.textContent='Игроки не найдены.';return;}
+  users.forEach(user=>{
+    const card=document.createElement('article');card.className='admin-user-card';
+    const head=document.createElement('div');head.className='admin-user-heading';
+    const identity=document.createElement('div');
+    const title=document.createElement('strong');title.textContent=user.nickname||'Игрок';
+    const email=document.createElement('small');email.textContent=user.email;
+    const meta=document.createElement('p');meta.textContent=`@${user.username||'—'} · ID ${user.gamebox_id||'—'} · ${user.account_role||'user'}`;
+    identity.append(title,email,meta);
+    const badge=document.createElement('span');badge.className=`admin-state ${user.is_banned?'banned':'active'}`;badge.textContent=user.is_banned?'Заблокирован':'Активен';head.append(identity,badge);card.append(head);
+    const ur=document.createElement('div');ur.className='admin-edit-row';const ui=document.createElement('input');ui.value=user.username||'';ui.maxLength=24;ui.setAttribute('aria-label','Username');
+    ur.append(ui,adminButton('Сохранить username','subtle-button',()=>runAdminAction(()=>adminUpdateUsername(user.user_id,ui.value.trim()),'Username обновлён.')),adminButton('Сбросить','subtle-button',()=>runAdminAction(()=>adminResetUsername(user.user_id),'Username сброшен.')));
+    const nr=document.createElement('div');nr.className='admin-edit-row';const ni=document.createElement('input');ni.value=user.nickname||'';ni.minLength=2;ni.maxLength=24;ni.setAttribute('aria-label','Отображаемый никнейм');
+    nr.append(ni,adminButton('Сохранить ник','subtle-button',()=>runAdminAction(()=>adminUpdateNickname(user.user_id,ni.value.trim()),'Никнейм обновлён.')));
+    const foot=document.createElement('div');foot.className='admin-user-footer';const joined=document.createElement('small');joined.textContent=`Регистрация: ${user.created_at?new Date(user.created_at).toLocaleDateString('ru-RU'):'—'}`;
+    const ban=adminButton(user.is_banned?'Разблокировать':'Заблокировать',user.is_banned?'primary-small':'danger-small',()=>{const reason=user.is_banned?null:window.prompt('Причина блокировки (необязательно):','Нарушение правил');if(!user.is_banned&&reason===null)return;runAdminAction(()=>adminSetBan(user.user_id,!user.is_banned,reason),'Статус аккаунта обновлён.');});
+    foot.append(joined,ban);card.append(ur,nr,foot);root.append(card);
+  });
+}
+async function runAdminAction(action,success){try{await action();adminStatus(success);await loadAdminUsers();}catch(error){adminStatus(error?.message||'Не удалось выполнить действие.',true);}}
+async function loadAdminUsers(){if(!state.isAdmin)return;const root=$('#admin-users');root.textContent='Загружаем игроков…';try{const users=await listAdminUsers($('#admin-search').value.trim());renderAdminUsers(users||[]);adminStatus(`Найдено аккаунтов: ${(users||[]).length}`);}catch(error){root.textContent='';adminStatus(error?.message||'Не удалось загрузить список аккаунтов.',true);}}
+$('#admin-search-button').addEventListener('click',loadAdminUsers);
+$('#admin-search').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminUsers();});
 
 let homeFriendsCache = [];
 let homeFriendsLoadedFor = null;
@@ -501,6 +548,9 @@ let pendingAvatar = '';
 function openProfileEditor() {
   const prefs = profilePrefs();
   $('#profile-nickname').value = prefs.nickname || (state.user ? `Игрок-${String(state.user.id).slice(-4)}` : '');
+  const allowedAt=state.user&&prefs.nickname_changed_at?new Date(prefs.nickname_changed_at).getTime()+48*60*60*1000:0;
+  const locked=!state.isAdmin&&allowedAt>Date.now();$('#profile-nickname').disabled=locked;
+  $('#profile-nickname-hint').textContent=locked?`Никнейм можно будет изменить ${new Date(allowedAt).toLocaleString('ru-RU')}.`:'Никнейм можно менять раз в 48 часов.';
   pendingAvatar = prefs.avatar || '';
   const preview = $('#avatar-preview');
   preview.textContent = initials(state.user);
@@ -550,6 +600,7 @@ $('#save-profile').addEventListener('click', async () => {
     $('#profile-edit-message').textContent = 'Никнейм должен содержать минимум 2 символа.';
     return;
   }
+  if(state.user&&state.profile?.nickname&&nickname!==state.profile.nickname&&!state.isAdmin&&state.profile.nickname_changed_at&&Date.now()<new Date(state.profile.nickname_changed_at).getTime()+48*60*60*1000){$('#profile-edit-message').textContent=`Никнейм можно будет изменить ${new Date(new Date(state.profile.nickname_changed_at).getTime()+48*60*60*1000).toLocaleString('ru-RU')}.`;return;}
   const button = $('#save-profile');
   button.disabled = true;
   button.textContent = 'Сохраняем…';
@@ -557,7 +608,7 @@ $('#save-profile').addEventListener('click', async () => {
   try {
     if (state.user) {
       const saved = await persistProfile(state.user.id, nextProfile);
-      state.profile = {nickname:saved.nickname, avatar:saved.avatar_data || ''};
+      state.profile = {...state.profile,nickname:saved.nickname,avatar:saved.avatar_data||'',username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
       localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
     } else {
       state.profile = null;
@@ -577,9 +628,9 @@ $('#reset-profile').addEventListener('click', async () => {
   pendingAvatar = '';
   if (state.user) {
     try {
-      const nickname = `Игрок-${String(state.user.id).slice(-4)}`;
-      const saved = await persistProfile(state.user.id, {nickname, avatar:''});
-      state.profile = {nickname:saved.nickname, avatar:''};
+      const nickname=state.profile?.nickname||`Игрок-${String(state.user.id).slice(-4)}`;
+      const saved=await persistProfile(state.user.id,{nickname,avatar:''});
+      state.profile={...state.profile,nickname:saved.nickname,avatar:'',username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
       localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
     } catch (error) {
       $('#profile-edit-message').textContent = error?.message || 'Не удалось сбросить профиль.';
