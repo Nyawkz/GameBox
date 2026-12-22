@@ -14,6 +14,13 @@ export async function fetchProfile() {
   return data?.[0] || null;
 }
 
+export async function isUsernameAvailable(username) {
+  const client = await getDataClient();
+  const { data, error } = await client.from('gamebox_profiles').select('user_id').eq('username', username.toLowerCase()).limit(1);
+  if (error) throw error;
+  return !data?.length;
+}
+
 export async function persistProfile(userId, profile) {
   const client = await getDataClient();
   const payload = {
