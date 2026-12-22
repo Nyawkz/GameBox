@@ -18,6 +18,9 @@ export async function isUsernameAvailable(username) {
   const client = await getDataClient();
   const { data, error } = await client.rpc('gamebox_username_available', { candidate_username: username.toLowerCase() });
   if (error) throw error;
+  if (typeof data === 'boolean') return data;
+  if (Array.isArray(data)) return typeof data[0] === 'boolean' ? data[0] : Object.values(data[0] || {})[0] === true;
+  if (data && typeof data === 'object') return Object.values(data)[0] === true;
   return Boolean(data);
 }
 
