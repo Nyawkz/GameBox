@@ -275,7 +275,7 @@ function renderUser() {
   ['strip-avatar','profile-avatar','top-avatar'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.textContent = prefs.avatar || mark;
+    el.textContent = prefs.avatar && !prefs.avatar.startsWith('data:') ? prefs.avatar : mark;
     el.style.backgroundImage = '';
     el.classList.remove('has-image');
   });
@@ -343,7 +343,7 @@ function createPlayerAvatar(player, size = '') {
   const avatar = document.createElement('span');
   avatar.className = `avatar ${size}`.trim();
   avatar.textContent = playerInitials(player);
-  if (player?.avatar_data) avatar.textContent = player.avatar_data;
+  if (player?.avatar_data && !player.avatar_data.startsWith('data:')) avatar.textContent = player.avatar_data;
   return avatar;
 }
 function createPlayerRow(player, actions = []) {
@@ -617,7 +617,7 @@ $('#reset-profile').addEventListener('click', async () => {
   if (state.user) {
     try {
       const nickname=state.profile?.nickname||`Игрок-${String(state.user.id).slice(-4)}`;
-      const saved=await persistProfile(state.user.id,{nickname,avatar:''});
+      const saved=await persistProfile(state.user.id,{nickname,avatar:pendingAvatar});
       state.profile={...state.profile,nickname:saved.nickname,avatar:saved.avatar_data||'🧑‍🚀',username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
       localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
     } catch (error) {
