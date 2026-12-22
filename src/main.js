@@ -275,9 +275,9 @@ function renderUser() {
   ['strip-avatar','profile-avatar','top-avatar'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.textContent = mark;
-    el.style.backgroundImage = prefs.avatar ? `url("${prefs.avatar}")` : '';
-    el.classList.toggle('has-image', Boolean(prefs.avatar));
+    el.textContent = prefs.avatar || mark;
+    el.style.backgroundImage = '';
+    el.classList.remove('has-image');
   });
   $('#strip-name').textContent = name;
   $('#strip-status').textContent = user ? (user.email || 'Аккаунт GameBox') : 'Войди, чтобы сохранять прогресс';
@@ -343,10 +343,7 @@ function createPlayerAvatar(player, size = '') {
   const avatar = document.createElement('span');
   avatar.className = `avatar ${size}`.trim();
   avatar.textContent = playerInitials(player);
-  if (player?.avatar_data) {
-    avatar.style.backgroundImage = `url("${player.avatar_data}")`;
-    avatar.classList.add('has-image');
-  }
+  if (player?.avatar_data) avatar.textContent = player.avatar_data;
   return avatar;
 }
 function createPlayerRow(player, actions = []) {
@@ -548,19 +545,28 @@ $('#friend-search-button').addEventListener('click', runFriendSearch);
 $('#friend-search').addEventListener('keydown', event => { if (event.key === 'Enter') runFriendSearch(); });
 
 const profileOverlay = $('#profile-overlay');
-let pendingAvatar = '';
+const avatarChoices = ['🧑‍🚀','🧙','🥷','🤖','🧛','🧝','🧑‍🍳','🦸','🧑‍🔬','🧟','🧑‍🎤','🧑‍🚒'];
+let pendingAvatar = '🧑‍🚀';
+function renderAvatarChoices() {
+  $$('.avatar-choice').forEach(button => {
+    const selected = button.dataset.avatar === pendingAvatar;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  const preview = $('#avatar-preview');
+  preview.textContent = pendingAvatar || initials(state.user);
+  preview.style.backgroundImage = '';
+  preview.classList.remove('has-image');
+}
 function openProfileEditor() {
   const prefs = profilePrefs();
   $('#profile-nickname').value = prefs.nickname || (state.user ? `Игрок-${String(state.user.id).slice(-4)}` : '');
   const allowedAt=state.user&&prefs.nickname_changed_at?new Date(prefs.nickname_changed_at).getTime()+48*60*60*1000:0;
   const locked=!state.isAdmin&&allowedAt>Date.now();$('#profile-nickname').disabled=locked;
   $('#profile-nickname-hint').textContent=locked?`Никнейм можно будет изменить ${new Date(allowedAt).toLocaleString('ru-RU')}.`:'Никнейм можно менять раз в 48 часов.';
-  pendingAvatar = prefs.avatar || '';
-  const preview = $('#avatar-preview');
-  preview.textContent = initials(state.user);
-  preview.style.backgroundImage = pendingAvatar ? `url("${pendingAvatar}")` : '';
-  preview.classList.toggle('has-image', Boolean(pendingAvatar));
-  $('#profile-edit-message').textContent = 'PNG, JPG или WebP · до 2 МБ';
+  pendingAvatar = avatarChoices.includes(prefs.avatar) ? prefs.avatar : '🧑‍🚀';
+  renderAvatarChoices();
+  $('#profile-edit-message').textContent = 'Аватар — игровой персонаж, загрузка фотографий отключена.';
   profileOverlay.hidden = false;
   document.body.classList.add('dialog-open');
 }
@@ -570,33 +576,11 @@ function closeProfileEditor() {
 }
 $('#edit-profile').addEventListener('click', openProfileEditor);
 $$('[data-close-profile]').forEach(button => button.addEventListener('click', closeProfileEditor));
-$('#profile-avatar-file').addEventListener('change', event => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
-    $('#profile-edit-message').textContent = 'Выбери PNG, JPG или WebP размером до 2 МБ.';
-    event.target.value = '';
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement('canvas');
-      const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-      pendingAvatar = canvas.toDataURL('image/webp', 0.82);
-      $('#avatar-preview').style.backgroundImage = `url("${pendingAvatar}")`;
-      $('#avatar-preview').textContent = '';
-      $('#avatar-preview').classList.add('has-image');
-      $('#profile-edit-message').textContent = 'Изображение подготовлено и уменьшено для быстрой загрузки.';
-    };
-    image.onerror = () => { $('#profile-edit-message').textContent = 'Не удалось прочитать изображение.'; };
-    image.src = String(reader.result);
-  };
-  reader.readAsDataURL(file);
+$('#avatar-character-picker').addEventListener('click', event => {
+  const choice = event.target.closest('[data-avatar]');
+  if (!choice) return;
+  pendingAvatar = choice.dataset.avatar;
+  renderAvatarChoices();
 });
 $('#save-profile').addEventListener('click', async () => {
   const nickname = $('#profile-nickname').value.trim();
@@ -612,7 +596,7 @@ $('#save-profile').addEventListener('click', async () => {
   try {
     if (state.user) {
       const saved = await persistProfile(state.user.id, nextProfile);
-      state.profile = {...state.profile,nickname:saved.nickname,avatar:saved.avatar_data||'',username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
+      state.profile = {...state.profile,nickname:saved.nickname,avatar:saved.avatar_data||pendingAvatar,username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
       localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
     } else {
       state.profile = null;
@@ -629,12 +613,12 @@ $('#save-profile').addEventListener('click', async () => {
   }
 });
 $('#reset-profile').addEventListener('click', async () => {
-  pendingAvatar = '';
+  pendingAvatar = '🧑‍🚀';
   if (state.user) {
     try {
       const nickname=state.profile?.nickname||`Игрок-${String(state.user.id).slice(-4)}`;
       const saved=await persistProfile(state.user.id,{nickname,avatar:''});
-      state.profile={...state.profile,nickname:saved.nickname,avatar:'',username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
+      state.profile={...state.profile,nickname:saved.nickname,avatar:saved.avatar_data||'🧑‍🚀',username:saved.username,gamebox_id:saved.gamebox_id,nickname_changed_at:saved.nickname_changed_at};
       localStorage.setItem(profileStorageKey(), JSON.stringify(state.profile));
     } catch (error) {
       $('#profile-edit-message').textContent = error?.message || 'Не удалось сбросить профиль.';
