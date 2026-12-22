@@ -42,7 +42,8 @@ export async function persistProfile(userId, profile) {
   const query = existing.data?.length
     ? client.from('gamebox_profiles').update(payload).eq('user_id', userId)
     : client.from('gamebox_profiles').insert(payload);
-  const { data, error } = await query.select('nickname,avatar_data,username,gamebox_id,nickname_changed_at').limit(1);
+  // PostgREST rejects limit/offset query parameters on UPDATE (PUT).
+  const { data, error } = await query.select('nickname,avatar_data,username,gamebox_id,nickname_changed_at');
   if (error) throw error;
   if (!data?.[0]) throw new Error('Сервер не вернул сохранённый профиль.');
   return data[0];
